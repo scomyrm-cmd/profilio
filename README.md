@@ -1,1 +1,69 @@
-# profilio
+# Bouya — Islam Nor Bouya’s portfolio
+
+A complete personal portfolio built with Next.js App Router, TypeScript, Tailwind CSS 4, and custom CSS/SVG artwork. Warm paper, charcoal, electric blue, editorial typography, and a few skate-inspired details.
+
+## Run
+
+Node.js 24 and npm:
+
+```sh
+npm ci
+npm run dev
+```
+
+```sh
+npm run typecheck
+npm test
+npm run build
+npm start
+npx playwright test
+```
+
+Browser tests expect a running production server at `http://127.0.0.1:3000`. Set `TEST_URL` to change it. Install Chromium with `npx playwright install chromium` if needed.
+
+## Edit the content
+
+- `lib/profile.ts`: personal details, social links, interests, shows, film picks, and verified featured-project choices.
+- `public/profile.webp`: the original user-supplied profile picture, used unchanged.
+- `app/globals.css`: colors, responsive layouts, and animations.
+- `components/`: reusable navigation, copy control, artwork, project explorer, and icons.
+
+## GitHub
+
+The server fetches **all public repositories** owned by `scomyrm-cmd`, follows pagination, excludes private repositories even if an optional server-side `GITHUB_TOKEN` is configured, and caches successful requests for one hour. Tokens never go to the browser. The repository index has search, language filtering, updated/name sorting, load more, fork/archive labels, and honest empty/error states. Invalid demo URLs are excluded. Descriptions come directly from GitHub; missing descriptions stay explicitly missing.
+
+Selected project summaries are editorial text grounded in the linked public README or this repository. Covers are original abstract/typographic artwork, not screenshots. The Anwal project identifies itself as an independent demonstration in its README; this portfolio makes no claim of official school authorization.
+
+If GitHub is unavailable, a dated public metadata snapshot is shown with a retry action. `data/projects-snapshot.json` contains only public metadata verified on 24 December 2026. Update it when needed. `/api/projects` exposes sanitized public metadata only.
+
+## Spotify
+
+The supplied Spotify profile is linked directly. A public profile URL does **not** grant access to private listening statistics. No track rankings are invented, no audio is downloaded, and no embedded player or autoplay is included.
+
+The optional server-only metadata integration supports the real account’s top five tracks from the past four weeks. Configure `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, and a `SPOTIFY_REFRESH_TOKEN` authorized for `user-top-read`. It verifies the token belongs to the exact supplied profile before requesting statistics. Track titles and artists link out to Spotify. Missing credentials, mismatched accounts, expired authorization, and API failures fall back to the profile card without exposing secrets or fabricated tracks. Consult Spotify’s current developer access-tier requirements when creating an app.
+
+Music playback within this website requires audio uploaded or accessible through an authorized connected file library. This repository intentionally contains no protected music files or music players.
+
+## Movies and series
+
+The series list is provided by Islam: Dexter, You, House, Better Call Saul, Breaking Bad. The 2026 films are editorial movie-night picks, not invented personal ratings or watch history. Selection verified against these year-end lists:
+
+- https://editorial.rottentomatoes.com/guide/best-new-movies/
+- https://www.gamesradar.com/entertainment/movies/the-25-best-movies-of-2026/
+
+Each film links to its review page. All cover art is original abstract CSS artwork; no film footage, soundtracks, stills, or official posters are bundled.
+
+## Accessibility and performance
+
+Semantic landmarks, skip link, visible focus, keyboard navigation, accessible mobile menu, copy confirmation with a manual fallback, and `prefers-reduced-motion`. The header can pause animations. Content remains visible when JavaScript/animation enhancement is unavailable. Responsive layouts support 320px phones through large desktops. Fonts are bundled locally. The profile image uses Next.js image optimization. Metadata, original social preview, robots, sitemap, and security headers are included.
+
+## Deployment
+
+Vercel project: `bouya-portfolio`, Next.js, Node.js 24, `npm ci`, `npm run build`. Custom domain: `bouya.xyz`.
+
+As of setup, the domain uses external registrar nameservers and its apex points to a parking IP. Add the Vercel-recommended apex A record at the authoritative DNS provider to finish custom-domain routing; verify the current recommendation in the project’s Domains settings before changing DNS. Keep unrelated mail/TXT records intact. Vercel owns the project configuration; the external registrar owns DNS.
+
+API references:
+- https://docs.github.com/en/rest/repos/repos#list-repositories-for-a-user
+- https://docs.github.com/en/rest/using-the-rest-api/using-pagination-in-the-rest-api
+- https://developer.spotify.com/documentation/web-api/reference/get-users-top-artists-and-tracks

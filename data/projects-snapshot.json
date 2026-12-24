@@ -1,0 +1,60 @@
+{
+  "fetchedAt": "2026-12-24T00:00:00Z",
+  "repositories": [
+    {
+      "id": 1510709852,
+      "name": "profilio",
+      "description": null,
+      "language": null,
+      "url": "https://github.com/scomyrm-cmd/profilio",
+      "demo": null,
+      "fork": false,
+      "archived": false,
+      "updatedAt": "2026-12-24T22:55:57Z"
+    },
+    {
+      "id": 1446729921,
+      "name": "ts-lwk-good",
+      "description": "lol",
+      "language": "TypeScript",
+      "url": "https://github.com/scomyrm-cmd/ts-lwk-good",
+      "demo": "https://ts-lwk-good.vercel.app",
+      "fork": false,
+      "archived": false,
+      "updatedAt": "2026-11-11T12:04:38Z"
+    },
+    {
+      "id": 1441998142,
+      "name": "full-shit",
+      "description": null,
+      "language": "TypeScript",
+      "url": "https://github.com/scomyrm-cmd/full-shit",
+      "demo": null,
+      "fork": false,
+      "archived": false,
+      "updatedAt": "2026-11-09T16:53:35Z"
+    },
+    {
+      "id": 1444584624,
+      "name": "new-gemini",
+      "description": "idk",
+      "language": "TypeScript",
+      "url": "https://github.com/scomyrm-cmd/new-gemini",
+      "demo": null,
+      "fork": false,
+      "archived": false,
+      "updatedAt": "2026-11-03T22:49:59Z"
+    },
+    {
+      "id": 1444139201,
+      "name": "campus-os-vercel",
+      "description": null,
+      "language": "TypeScript",
+      "url": "https://github.com/scomyrm-cmd/campus-os-vercel",
+      "demo": null,
+      "fork": false,
+      "archived": false,
+      "updatedAt": "2026-11-03T10:45:43Z"
+    }
+  ]
+}
