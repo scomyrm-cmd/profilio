@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   robots: {index: true, follow: true},
   icons: {icon: '/icon.svg', apple: '/profile.webp'},
 };
-export const viewport: Viewport = {width: 'device-width', initialScale: 1, themeColor: '#f4f2e9'};
+export const viewport: Viewport = {width: 'device-width', initialScale: 1, themeColor: '#08090c', colorScheme: 'dark'};
 export default function RootLayout({children}: {children: React.ReactNode}) {
   return <html lang="en"><body><a className="skip-link" href="#main">Skip to content</a>{children}</body></html>;
 }

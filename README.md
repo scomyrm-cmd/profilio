@@ -1,6 +1,6 @@
 # Bouya — Islam Nor Bouya’s portfolio
 
-A complete personal portfolio built with Next.js App Router, TypeScript, Tailwind CSS 4, and custom CSS/SVG artwork. Warm paper, charcoal, electric blue, editorial typography, and a few skate-inspired details.
+A complete personal portfolio built with Next.js App Router, TypeScript, Tailwind CSS 4, and custom CSS/SVG artwork. Near-black surfaces, dim blue, violet, teal and rose accents, editorial typography, and a few skate-inspired details.
 
 ## Run
 
