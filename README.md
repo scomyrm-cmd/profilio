@@ -38,11 +38,15 @@ If GitHub is unavailable, a dated public metadata snapshot is shown with a retry
 
 ## Spotify
 
-The supplied Spotify profile is linked directly. A public profile URL does **not** grant access to private listening statistics. No track rankings are invented, no audio is downloaded, and no embedded player or autoplay is included.
+The supplied Spotify profile is linked directly. A public profile URL does **not** grant access to private listening statistics. No track rankings are invented and no Spotify audio is downloaded or embedded. The supplied playlist, “Taking What’s Not Yours,” links directly to Spotify.
 
 The optional server-only metadata integration supports the real account’s top five tracks from the past four weeks. Configure `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, and a `SPOTIFY_REFRESH_TOKEN` authorized for `user-top-read`. It verifies the token belongs to the exact supplied profile before requesting statistics. Track titles and artists link out to Spotify. Missing credentials, mismatched accounts, expired authorization, and API failures fall back to the profile card without exposing secrets or fabricated tracks. Consult Spotify’s current developer access-tier requirements when creating an app.
 
-Music playback within this website requires audio uploaded or accessible through an authorized connected file library. This repository intentionally contains no protected music files or music players.
+## Uploaded background music
+
+The user supplied `C418 - Aria Math (Only The Good Part) (Slowed).mp3` for this website. Its exact original bytes are served from `public/audio/aria-math-slowed.mp3`; no other audio is fetched or reconstructed. The track is approximately 3:15 long. SHA-256: `b909b351376434c811e5c6c1223d7432771b344e7c9dd76941da041f3bec5e8b`.
+
+A single player lives in the root layout and continues while visitors browse the page. It starts silent, does not autoplay, and uses `preload="none"` to avoid downloading the audio before a visitor presses play. Initial volume is 18%; volume preferences are stored locally, but playback never restarts automatically after a reload. Play/pause and mute are available in a small fixed control bar. The music section also supports seeking and volume, has a native audio fallback without JavaScript, and handles blocked or failed playback. Only the supplied MP3 repeats. Playlist tracks are opened in Spotify.
 
 ## Movies and series
 

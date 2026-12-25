@@ -10,10 +10,24 @@ export const profile = {
   discord: '7dka_a',
   spotify: 'https://open.spotify.com/user/31s5tti52qgk36e632snjyizywvm',
   spotifyUserId: '31s5tti52qgk36e632snjyizywvm',
+  spotifyPlaylist: {
+    title: "Taking What's Not Yours",
+    url: 'https://open.spotify.com/playlist/5Jp9Xlp7XCltLxKQYliyfP',
+  },
   site: 'https://bouya.xyz',
   interests: ['Programming', 'Cybersecurity', 'Skating', 'Exploring', 'Movies & films'],
   shows: ['Dexter', 'You', 'House', 'Better Call Saul', 'Breaking Bad'],
 };
+
+// The existing MP3 supplied by Islam, used without changing its audio.
+export const backgroundMusic = {
+  src: '/audio/aria-math-slowed.mp3',
+  title: 'Aria Math',
+  artist: 'C418',
+  version: 'Slowed excerpt',
+  defaultVolume: 0.18,
+  durationSeconds: 195.082449,
+} as const;
 
 // Editorial names and summaries are based on these public repositories.
 // A feature is displayed only when its repository is present in the public API.

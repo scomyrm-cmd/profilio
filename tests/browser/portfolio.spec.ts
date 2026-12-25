@@ -9,7 +9,9 @@ test('the full portfolio and working project controls', async ({page}) => {
   for (const title of ['Dexter', 'You', 'House', 'Better Call Saul', 'Breaking Bad']) await expect(page.locator('.show-list')).toContainText(title);
   await expect(page.locator('.film-ticket')).toHaveCount(3);
   await expect(page.getByRole('link', {name: 'Find me on Spotify'})).toHaveAttribute('href', 'https://open.spotify.com/user/31s5tti52qgk36e632snjyizywvm');
-  await expect(page.locator('audio, iframe')).toHaveCount(0);
+  await expect(page.locator('iframe')).toHaveCount(0);
+  await expect(page.getByTestId('background-audio')).toHaveAttribute('src', '/audio/aria-math-slowed.mp3');
+  await expect(page.getByRole('link', {name: 'Open playlist in Spotify'})).toHaveAttribute('href', 'https://open.spotify.com/playlist/5Jp9Xlp7XCltLxKQYliyfP');
   const rows = page.locator('.repository-row');
   await expect(rows).toHaveCount(4);
   await page.getByRole('button', {name: 'A little more'}).click();
@@ -74,5 +76,50 @@ test('essential content survives without JavaScript', async ({browser}) => {
   await expect(page.getByRole('heading', {name: /A curious mind/})).toBeVisible();
   await expect(page.locator('.repository-row')).toHaveCount(4);
   await expect(page.getByRole('link', {name: 'Find me on Spotify'})).toBeVisible();
+  await expect(page.locator('.music-native audio[controls]')).toBeVisible();
   await context.close();
+});
+
+test('uploaded background audio plays only on request with working volume, seeking, and pause', async ({page}) => {
+  const requests: string[] = [];
+  page.on('request', request => {if (request.url().includes('/audio/')) requests.push(request.url());});
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready);
+  const audio = page.getByTestId('background-audio');
+  const dock = page.getByRole('region', {name: 'Background music controls'});
+  await expect(audio).toHaveJSProperty('paused', true);
+  await expect(audio).toHaveJSProperty('autoplay', false);
+  await expect(audio).toHaveJSProperty('preload', 'none');
+  await expect(audio).toHaveJSProperty('volume', 0.18);
+  expect(requests).toEqual([]);
+  await dock.getByRole('button', {name: 'Play background music'}).click();
+  await expect(audio).toHaveJSProperty('paused', false);
+  await expect.poll(async () => audio.evaluate(el => (el as HTMLAudioElement).currentTime)).toBeGreaterThan(0);
+  await expect(dock.getByRole('button', {name: 'Pause background music'})).toHaveAttribute('aria-pressed', 'true');
+  await dock.getByRole('button', {name: 'Mute background music', exact: true}).click();
+  await expect(audio).toHaveJSProperty('muted', true);
+  await dock.getByRole('button', {name: 'Unmute background music', exact: true}).click();
+  await expect(audio).toHaveJSProperty('muted', false);
+  await dock.getByRole('button', {name: 'Pause background music'}).click();
+  await expect(audio).toHaveJSProperty('paused', true);
+  const player = page.getByRole('group', {name: 'Background track player'});
+  const seek = player.getByRole('slider', {name: 'Music playback position'});
+  await seek.press('Home'); await seek.press('ArrowRight'); await seek.press('ArrowRight'); await seek.press('ArrowRight');
+  await expect.poll(async () => audio.evaluate(el => (el as HTMLAudioElement).currentTime)).toBeCloseTo(3, 0);
+  const volume = player.getByRole('slider', {name: 'Background music volume'});
+  await volume.press('Home'); await volume.press('ArrowRight');
+  await expect(audio).toHaveJSProperty('volume', 0.01);
+  await page.reload();
+  await expect(page.getByTestId('background-audio')).toHaveJSProperty('volume', 0.01);
+  await expect(page.getByTestId('background-audio')).toHaveJSProperty('paused', true);
+});
+
+test('a failed audio load leaves a useful retry control', async ({page}) => {
+  await page.route('**/audio/aria-math-slowed.mp3', route => route.abort());
+  await page.goto('/');
+  const dock = page.getByRole('region', {name: 'Background music controls'});
+  await dock.getByRole('button', {name: 'Play background music'}).click();
+  await expect(dock).toContainText('MUSIC UNAVAILABLE');
+  await expect(dock.getByRole('button', {name: 'Play background music'})).toBeEnabled();
+  await expect(page.getByTestId('background-audio')).toHaveJSProperty('paused', true);
 });

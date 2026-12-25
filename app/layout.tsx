@@ -4,6 +4,7 @@ import '@fontsource-variable/dm-sans';
 import '@fontsource/instrument-serif/400-italic.css';
 import './globals.css';
 import {profile} from '@/lib/profile';
+import {MusicProvider} from '@/components/music-player';
 
 export const metadata: Metadata = {
   metadataBase: new URL(profile.site),
@@ -19,5 +20,5 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = {width: 'device-width', initialScale: 1, themeColor: '#08090c', colorScheme: 'dark'};
 export default function RootLayout({children}: {children: React.ReactNode}) {
-  return <html lang="en"><body><a className="skip-link" href="#main">Skip to content</a>{children}</body></html>;
+  return <html lang="en"><body><MusicProvider><a className="skip-link" href="#main">Skip to content</a>{children}</MusicProvider></body></html>;
 }
