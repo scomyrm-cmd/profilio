@@ -34,7 +34,7 @@ export function EntryGate() {
     try {window.sessionStorage.setItem(LAST_CHALLENGE, selected.id);} catch { /* No persistent access check. */ }
     const element = dialog.current;
     try {
-      // The SSR open state covers the page before hydration. Upgrade it to a native modal.
+      // Upgrade the server-rendered popup to a native modal with a blurred backdrop.
       if (element?.open) element.close();
       element?.showModal();
       document.documentElement.dataset.entryGate = 'open';
@@ -95,7 +95,7 @@ export function EntryGate() {
 
   if (dismissed) return null;
   const index = entryChallenges.findIndex(item => item.id === challenge.id) + 1;
-  const description = complete ? 'The joke is complete. Click I’m a robot below to enter the portfolio.' : challenge.prompt;
+  const description = complete ? challenge.answer : challenge.prompt;
 
   return <dialog ref={dialog} open className={`entry-dialog entry-accent-${challenge.accent}`} aria-labelledby="entry-title" aria-describedby="entry-description" aria-modal="true" onKeyDown={containKeyboardFocus}
     onCancel={event => event.preventDefault()}
@@ -109,8 +109,8 @@ export function EntryGate() {
       <header className="entry-topline"><span className="entry-brand" aria-hidden="true">b.</span><span className="mono">BOUYA.XYZ<br/>DEPARTMENT OF QUESTIONABLE WELCOMES</span><Asterisk/></header>
       <div className="entry-intro"><span className="mono">BEFORE YOU WANDER IN</span><h1 id="entry-title" tabIndex={-1} autoFocus>One tiny<br/><em>vibe check.</em></h1><p>A very unserious entrance exam.</p></div>
       <div className="entry-card">
-        <div className="entry-card-top mono"><span><i/>{complete ? 'VERDICT: COMPLICATED' : challenge.label}</span><span>{String(index).padStart(2, '0')} / {entryChallenges.length}</span></div>
-        {complete ? <div className="entry-punchline" role="status"><span className="entry-success-mark" aria-hidden="true">:)</span><h2>{challenge.answer}</h2><p id="entry-description">The robot button is your way in. Yes, really.</p><div className="entry-punchline-doodle" aria-hidden="true"><Arrow diagonal/></div></div> : <div className="entry-challenge">
+        <div className="entry-card-top mono"><span><i/>{complete ? 'VERDICT: YOU’RE TUFF' : challenge.label}</span><span>{String(index).padStart(2, '0')} / {entryChallenges.length}</span></div>
+        {complete ? <div className="entry-punchline" role="status"><span className="entry-success-mark" data-testid="entry-success-check" aria-hidden="true"><svg width="64" height="64" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="29"/><path d="m19 32 9 9 18-20"/></svg></span><h2>you're tuff not a robot</h2><p id="entry-description">{challenge.answer}</p><p className="entry-success-next">One last click, then you’re in.</p></div> : <div className="entry-challenge">
           <h2>{challenge.title}</h2><p id="entry-description">{description}</p>
           {challenge.kind === 'captcha' && <button type="button" className="entry-captcha" onClick={answer}><span className="entry-checkbox" aria-hidden="true"/><span>I’m not a robot</span><span className="entry-captcha-stamp" aria-hidden="true"><Asterisk/><small>probably.</small></span></button>}
           {challenge.kind === 'code' && <div className="entry-code" aria-hidden="true"><span>const</span> vibe = <em>"immaculate"</em><i>_</i></div>}
@@ -120,7 +120,7 @@ export function EntryGate() {
           {challenge.kind === 'slider' && <div className="entry-slider-challenge"><label><span className="mono">CURRENT ENERGY <b>{confidence}%</b></span><input aria-label="Main-character energy" type="range" min="0" max="100" value={confidence} onChange={event => setConfidence(Number(event.target.value))} aria-valuetext={`${confidence} percent, all values are welcome`}/></label><button type="button" className="entry-submit" onClick={answer}>That feels correct <Arrow/></button></div>}
           {challenge.kind === 'phrase' && <form className="entry-phrase-form" onSubmit={submitPhrase}><label className="sr-only" htmlFor="entry-phrase">Your four-word answer</label><input id="entry-phrase" value={phrase} onChange={event => setPhrase(event.target.value)} placeholder="Type your extremely unbiased fact…" maxLength={100} autoComplete="off" autoCapitalize="off" spellCheck={false} aria-describedby="entry-hint entry-feedback"/><div className="entry-phrase-actions"><button type="button" className="entry-hint-button" onClick={() => setHint(value => Math.min(value + 1, entryHints.length - 1))}>{hint < 0 ? 'Need a hint?' : hint === 0 ? 'Another hint' : 'Show the answer'}</button><button type="submit" className="entry-submit">Check answer <Arrow/></button></div><p ref={hintText} id="entry-hint" className="entry-hint" role="status">{hint >= 0 ? entryHints[hint] : 'Hint department: open for business.'}</p><p id="entry-feedback" className="entry-feedback" role="status">{feedback}</p></form>}
         </div>}
-        <div className="entry-robot-shortcut"><div><span className="mono">THE SHORTCUT</span><p>Robots welcome. Humans can pretend.</p></div><form method="dialog" onSubmit={enter}><button ref={robotButton} type="submit" className="entry-robot-button"><RobotIcon/><span>I'm a robot</span><Arrow diagonal/></button></form></div>
+        <div className="entry-robot-shortcut"><div><span className="mono">{complete ? 'YOU PASSED' : 'THE SHORTCUT'}</span><p>{complete ? 'The door is yours. Go be curious.' : 'Robots welcome. Humans can pretend.'}</p></div><form method="dialog" onSubmit={enter}><button ref={robotButton} type="submit" className="entry-robot-button"><RobotIcon/><span>I'm a robot</span><Arrow diagonal/></button></form></div>
       </div>
       <footer className="entry-footer mono"><span>100% UNOFFICIAL · 0% SERIOUS</span><span>CURIOSITY INSIDE ↗</span></footer>
     </div>

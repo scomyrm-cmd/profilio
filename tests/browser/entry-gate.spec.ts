@@ -24,6 +24,7 @@ for (const [index, challenge] of entryChallenges.entries()) {
       await gate.getByRole('textbox', {name: 'Your four-word answer'}).fill('wrong answer');
       await gate.getByRole('button', {name: 'Check answer'}).click();
       await expect(gate).toHaveAttribute('data-stage', 'challenge');
+      await expect(gate.getByTestId('entry-success-check')).toHaveCount(0);
       await expect(gate.locator('#entry-feedback')).toContainText('Not quite');
       await gate.getByRole('button', {name: 'Need a hint?'}).click();
       await expect(gate.locator('#entry-hint')).toHaveText(entryHints[0]);
@@ -40,7 +41,9 @@ for (const [index, challenge] of entryChallenges.entries()) {
       await gate.getByRole('button', {name: challenge.choices![challenge.choices!.length - 1], exact: false}).click();
     }
     await expect(gate).toHaveAttribute('data-stage', 'punchline');
-    await expect(gate.getByRole('heading', {name: challenge.answer, exact: true})).toBeVisible();
+    await expect(gate.getByRole('heading', {name: "you're tuff not a robot", exact: true})).toBeVisible();
+    await expect(gate.getByTestId('entry-success-check')).toBeVisible();
+    await expect(gate.getByText(challenge.answer, {exact: true})).toBeVisible();
     await expect(robot).toBeFocused();
     await expect(robot).toBeInViewport();
     await page.keyboard.press('Escape');
@@ -83,4 +86,31 @@ test('entry screen contains keyboard focus and has accessible contrast at phone 
   const robot = gate.getByRole('button', {name: "I'm a robot", exact: true});
   await robot.focus(); await page.keyboard.press('Enter');
   await expect(gate).toBeHidden();
+});
+
+test('the centered popup blurs the portfolio and shows the checkmark confirmation', async ({page}) => {
+  await page.setViewportSize({width: 1440, height: 900});
+  await page.addInitScript(() => {Math.random = () => 0;});
+  await page.goto('/');
+  const gate = page.getByTestId('entry-gate');
+  await expect.poll(() => gate.evaluate(element => element.matches(':modal'))).toBe(true);
+  await page.evaluate(() => document.fonts.ready);
+  const bounds = await gate.boundingBox();
+  expect(bounds).not.toBeNull();
+  expect(bounds!.width).toBeLessThan(650);
+  expect(bounds!.x).toBeGreaterThan(250);
+  expect(bounds!.y).toBeGreaterThan(30);
+  expect(bounds!.y + bounds!.height).toBeLessThan(880);
+  expect(await gate.evaluate(element => getComputedStyle(element, '::backdrop').backdropFilter)).toContain('blur(');
+  if (process.env.REVIEW_DIR) await page.screenshot({path: `${process.env.REVIEW_DIR}/entry-popup-desktop.png`});
+  await gate.getByRole('button', {name: 'I’m not a robot', exact: true}).click();
+  await expect(gate.getByTestId('entry-success-check')).toBeVisible();
+  await expect(gate.getByRole('heading', {name: "you're tuff not a robot", exact: true})).toBeVisible();
+  await expect(gate.getByText('just kidding LOL xD', {exact: true})).toBeVisible();
+  const results = await new AxeBuilder({page}).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+  expect(results.violations.map(violation => ({id: violation.id, nodes: violation.nodes.map(node => node.target)}))).toEqual([]);
+  if (process.env.REVIEW_DIR) await page.screenshot({path: `${process.env.REVIEW_DIR}/entry-popup-success.png`});
+  await gate.getByRole('button', {name: "I'm a robot", exact: true}).click();
+  await expect(gate).toBeHidden();
+  expect(await page.locator('main').evaluate(element => getComputedStyle(element).filter)).toBe('none');
 });
