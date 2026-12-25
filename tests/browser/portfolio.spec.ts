@@ -1,10 +1,23 @@
-import {test, expect} from '@playwright/test';
+import {test, expect, type Page} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+
+async function skipEntryGate(page: Page, nativeOnly = false) {
+  const gate = page.getByTestId('entry-gate');
+  await expect(gate).toBeVisible();
+  if (!nativeOnly) await expect.poll(() => gate.evaluate(element => element.matches(':modal'))).toBe(true);
+  await gate.getByRole('button', {name: "I'm a robot", exact: true}).click();
+  await expect(gate).toBeHidden();
+}
+async function openPortfolio(page: Page) {
+  await page.goto('/');
+  await skipEntryGate(page);
+}
+
 
 test('the full portfolio and working project controls', async ({page}) => {
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
-  await page.goto('/');
+  await openPortfolio(page);
   await expect(page.getByRole('heading', {level: 1})).toContainText('Islam Nor');
   for (const title of ['Dexter', 'You', 'House', 'Better Call Saul', 'Breaking Bad']) await expect(page.locator('.show-list')).toContainText(title);
   await expect(page.locator('.film-ticket')).toHaveCount(3);
@@ -30,7 +43,7 @@ test('the full portfolio and working project controls', async ({page}) => {
 test('small phones, tablets, and desktop never overflow', async ({page}) => {
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({width, height: 900});
-    await page.goto('/');
+    await openPortfolio(page);
     await page.evaluate(() => document.fonts.ready);
     const overflow = await page.evaluate(() => ({page: document.documentElement.scrollWidth, viewport: innerWidth,
       offenders: [...document.querySelectorAll('main, section, header, footer')].filter(el => el.getBoundingClientRect().right > innerWidth + 1 || el.getBoundingClientRect().left < -1).map(el => el.className),
@@ -44,7 +57,7 @@ test('small phones, tablets, and desktop never overflow', async ({page}) => {
 test('mobile menu, animation controls, and Discord copy work', async ({page, context}) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.setViewportSize({width: 390, height: 844});
-  await page.goto('/');
+  await openPortfolio(page);
   const menu = page.getByRole('button', {name: 'Menu', exact: true});
   await menu.click();
   await expect(page.getByRole('navigation')).toBeVisible();
@@ -61,18 +74,20 @@ test('mobile menu, animation controls, and Discord copy work', async ({page, con
 });
 
 test('accessible content and reduced motion', async ({page}) => {
-  await page.goto('/');
+  await openPortfolio(page);
   const results = await new AxeBuilder({page}).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
   expect(results.violations.map(v => ({id: v.id, nodes: v.nodes.map(n => n.target)}))).toEqual([]);
   expect(await page.locator('.ticker-track').evaluate(el => getComputedStyle(el).animationName)).toBe('none');
-  await page.keyboard.press('Tab');
-  await expect(page.getByRole('link', {name: 'Skip to content'})).toBeFocused();
+  await page.getByRole('link', {name: 'Skip to content'}).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#main')).toBeFocused();
 });
 
 test('essential content survives without JavaScript', async ({browser}) => {
   const context = await browser.newContext({javaScriptEnabled: false});
   const page = await context.newPage();
   await page.goto('/');
+  await skipEntryGate(page, true);
   await expect(page.getByRole('heading', {name: /A curious mind/})).toBeVisible();
   await expect(page.locator('.repository-row')).toHaveCount(4);
   await expect(page.getByRole('link', {name: 'Find me on Spotify'})).toBeVisible();
@@ -83,7 +98,7 @@ test('essential content survives without JavaScript', async ({browser}) => {
 test('uploaded background audio plays only on request with working volume, seeking, and pause', async ({page}) => {
   const requests: string[] = [];
   page.on('request', request => {if (request.url().includes('/audio/')) requests.push(request.url());});
-  await page.goto('/');
+  await openPortfolio(page);
   await page.evaluate(() => document.fonts.ready);
   const audio = page.getByTestId('background-audio');
   const dock = page.getByRole('region', {name: 'Background music controls'});
@@ -110,13 +125,14 @@ test('uploaded background audio plays only on request with working volume, seeki
   await volume.press('Home'); await volume.press('ArrowRight');
   await expect(audio).toHaveJSProperty('volume', 0.01);
   await page.reload();
+  await skipEntryGate(page);
   await expect(page.getByTestId('background-audio')).toHaveJSProperty('volume', 0.01);
   await expect(page.getByTestId('background-audio')).toHaveJSProperty('paused', true);
 });
 
 test('a failed audio load leaves a useful retry control', async ({page}) => {
   await page.route('**/audio/aria-math-slowed.mp3', route => route.abort());
-  await page.goto('/');
+  await openPortfolio(page);
   const dock = page.getByRole('region', {name: 'Background music controls'});
   await dock.getByRole('button', {name: 'Play background music'}).click();
   await expect(dock).toContainText('MUSIC UNAVAILABLE');

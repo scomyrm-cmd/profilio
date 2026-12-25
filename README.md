@@ -42,6 +42,14 @@ The supplied Spotify profile is linked directly. A public profile URL does **not
 
 The optional server-only metadata integration supports the real account’s top five tracks from the past four weeks. Configure `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, and a `SPOTIFY_REFRESH_TOKEN` authorized for `user-top-read`. It verifies the token belongs to the exact supplied profile before requesting statistics. Track titles and artists link out to Spotify. Missing credentials, mismatched accounts, expired authorization, and API failures fall back to the profile card without exposing secrets or fabricated tracks. Consult Spotify’s current developer access-tier requirements when creating an app.
 
+## Playful entry screen
+
+Every full visit shows one of twelve randomly chosen welcome challenges: the fake robot checkbox, cursed maths, the “islam is the goat” phrase with hints, a missing semicolon, developer fuel, emotional buttons, a confidence slider, browser tabs, a suspicious door, a skateboard trick, a stuck progress bar, or a random-button survey. The previous challenge is remembered in session storage to avoid immediate repeats; passing is never saved.
+
+All choice and slider answers show a joke, and the phrase challenge has progressive hints. Completing a challenge keeps the entry screen open. The visible **I’m a robot** button is the only in-page entry action, and works with the keyboard. Escape and backdrop clicks do not dismiss it. Native dialog focus containment prevents interaction with the page underneath, and a normal `method="dialog"` form keeps the robot shortcut usable without JavaScript. Browsing the portfolio’s anchor links does not trigger the gate again; a new full visit does. Entry interactions do not start the music.
+
+This is a welcome joke, not authentication or a real CAPTCHA service. Answers stay in the browser and do not affect server permissions. Edit the questions and replies in `lib/entry-challenges.ts`.
+
 ## Uploaded background music
 
 The user supplied `C418 - Aria Math (Only The Good Part) (Slowed).mp3` for this website. Its exact original bytes are served from `public/audio/aria-math-slowed.mp3`; no other audio is fetched or reconstructed. The track is approximately 3:15 long. SHA-256: `b909b351376434c811e5c6c1223d7432771b344e7c9dd76941da041f3bec5e8b`.
