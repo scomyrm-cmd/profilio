@@ -1,13 +1,18 @@
 import NextAuth from 'next-auth';
 import GitHub from 'next-auth/providers/github';
 import {isOwnerId, maySignIn} from '@/lib/owner';
+import {githubOAuthConfig} from '@/lib/github-auth-config';
+
+const github = githubOAuthConfig(process.env);
 
 export function githubLoginConfigured() {
-  return Boolean(process.env.AUTH_SECRET && process.env.AUTH_GITHUB_ID && process.env.AUTH_GITHUB_SECRET);
+  return Boolean(process.env.AUTH_SECRET && github.clientId && github.clientSecret);
 }
 
 export const {handlers, auth, signIn, signOut} = NextAuth({
   providers: [GitHub({
+    clientId: github.clientId,
+    clientSecret: github.clientSecret,
     // Identity only: no repository, write, or private-email permissions.
     authorization: {params: {scope: 'read:user'}},
     checks: ['pkce', 'state'],

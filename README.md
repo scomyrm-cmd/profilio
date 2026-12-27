@@ -42,6 +42,8 @@ Uploads and the metadata index live in the connected **private** Vercel Blob sto
 2. Generate the app’s client secret. In the **bouya-portfolio** Vercel project’s Production environment variables, privately save `AUTH_GITHUB_ID` (Client ID) and `AUTH_GITHUB_SECRET` (Client secret). Do not put secrets in chat or GitHub.
 3. `AUTH_SECRET`, `AUTH_URL=https://bouya.xyz`, and `BLOB_READ_WRITE_TOKEN` are already provisioned on the production project. Redeploy after adding the GitHub values, then visit `/admin` and continue with the `scomyrm-cmd` GitHub account.
 
+When a client secret is already saved in a sensitive Vercel variable with another name, set `AUTH_GITHUB_SECRET_ENV` to that variable’s name. The server reads that protected value directly; it does not copy it into GitHub or browser code. `AUTH_GITHUB_SECRET`, when set, takes precedence over this optional alias.
+
 Missing OAuth configuration leaves sign-in disabled and all management endpoints protected. This is independent of the portfolio’s playful welcome puzzle. The studio is excluded from indexing; obscuring a URL is never used as authentication.
 
 For local development, use a separate OAuth app with callback `http://localhost:3000/api/auth/callback/github`, set `AUTH_URL=http://localhost:3000`, a random `AUTH_SECRET`, the app credentials, and a private development Blob store in `.env.local`.
