@@ -103,3 +103,6 @@ html[data-entry-gate=open]{overflow:hidden}.entry-dialog{--entry-accent:#a4a9eb;
  .entry-challenge,.entry-punchline{padding-top:17px;padding-bottom:17px}.entry-challenge>h2{font-size:22px}.entry-robot-shortcut{padding-block:12px}.entry-footer{padding-block:10px}
  .entry-punchline{min-height:205px}.entry-success-mark{width:54px;height:54px;margin-bottom:12px}.entry-success-mark svg{width:54px;height:54px}.entry-punchline h2{font-size:28px}.entry-punchline>p{margin-top:11px}
 }
+/* Public profile text remains readable when its owner changes the copy. */
+.hero h1,.hero-location,.hero-description,.about-copy p,.portrait-caption{overflow-wrap:anywhere}.code-indent .code-lime{overflow-wrap:anywhere}.about-copy p{white-space:pre-line}.profile-sticker img,.about-portrait img{object-fit:cover}
+.window-bar>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hero-bottom>span,.site-footer p{overflow-wrap:anywhere;min-width:0}.interest-labels span{max-width:100%;overflow-wrap:anywhere}.show-title{min-width:0;overflow-wrap:anywhere}

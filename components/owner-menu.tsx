@@ -12,5 +12,5 @@ export function OwnerMenu() {
     return () => controller.abort();
   }, []);
   if (!owner) return null;
-  return <details className="owner-menu"><summary><Arrow diagonal/> Owner menu</summary><div><span className="mono">JUST YOUR CORNER</span><a href={OWNER_STUDIO_PATH}>Skills & certificates <Arrow diagonal/></a><button onClick={() => signOut({redirectTo: '/'})}>Sign out</button></div></details>;
+  return <details className="owner-menu"><summary><Arrow diagonal/> Owner menu</summary><div><span className="mono">JUST YOUR CORNER</span><a href={OWNER_STUDIO_PATH}>Skills & certificates <Arrow diagonal/></a><a href={`${OWNER_STUDIO_PATH}?view=profile`}>Profile settings <Arrow diagonal/></a><button onClick={() => signOut({redirectTo: '/'})}>Sign out</button></div></details>;
 }

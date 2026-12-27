@@ -15,7 +15,7 @@ export function SiteEffects() {
   return null;
 }
 
-export function Navigation() {
+export function Navigation({name}: {name: string}) {
   const [open, setOpen] = useState(false);
   const [paused, setPaused] = useState(false);
   useEffect(() => {
@@ -29,7 +29,7 @@ export function Navigation() {
     document.documentElement.dataset.motion = next ? 'paused' : 'running';
   }
   return <header className="site-header">
-    <a className="wordmark" href="#top" aria-label="Islam Nor Bouya, back to top">b<span>®</span><span className="wordmark-label">BOUYA<br/>PERSONAL SPACE</span></a>
+    <a className="wordmark" href="#top" aria-label={`${name}, back to top`}>b<span>®</span><span className="wordmark-label">BOUYA<br/>PERSONAL SPACE</span></a>
     <nav aria-label="Main navigation" className={open ? 'navigation is-open' : 'navigation'} id="main-navigation">
       {[['#work', 'Work'], ['#about', 'About'], ['#learning', 'Learning'], ['#offscreen', 'Off screen'], ['#contact', 'Say hi']].map(([href, label], index) => <a key={href} href={href} onClick={() => setOpen(false)}><span className="nav-index">0{index + 1}</span>{label}{href === '#contact' && <Arrow diagonal/>}</a>)}
     </nav>

@@ -3,7 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 import {entryChallenges, entryHints} from '../../lib/entry-challenges';
 
 for (const [index, challenge] of entryChallenges.entries()) {
-  test(`${challenge.id}: joke works and only the robot button admits the visitor`, async ({page}) => {
+  test(`${challenge.id}: accepted answers show the checkmark and enter automatically`, async ({page}) => {
     await page.setViewportSize({width: 320, height: 640});
     await page.addInitScript(sample => {Math.random = () => sample;}, (index + .1) / entryChallenges.length);
     await page.goto('/');
@@ -44,11 +44,7 @@ for (const [index, challenge] of entryChallenges.entries()) {
     await expect(gate.getByRole('heading', {name: "you're tuff not a robot", exact: true})).toBeVisible();
     await expect(gate.getByTestId('entry-success-check')).toBeVisible();
     await expect(gate.getByText(challenge.answer, {exact: true})).toBeVisible();
-    await expect(robot).toBeFocused();
-    await expect(robot).toBeInViewport();
-    await page.keyboard.press('Escape');
-    await expect(gate).toBeVisible();
-    await robot.click();
+    await expect(gate.getByRole('heading', {name: "you're tuff not a robot", exact: true})).toBeFocused();
     await expect(gate).toBeHidden();
     await expect(page.locator('#main')).toBeFocused();
     await expect(page.getByTestId('background-audio')).toHaveJSProperty('paused', true);
@@ -110,7 +106,6 @@ test('the centered popup blurs the portfolio and shows the checkmark confirmatio
   const results = await new AxeBuilder({page}).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
   expect(results.violations.map(violation => ({id: violation.id, nodes: violation.nodes.map(node => node.target)}))).toEqual([]);
   if (process.env.REVIEW_DIR) await page.screenshot({path: `${process.env.REVIEW_DIR}/entry-popup-success.png`});
-  await gate.getByRole('button', {name: "I'm a robot", exact: true}).click();
   await expect(gate).toBeHidden();
   expect(await page.locator('main').evaluate(element => getComputedStyle(element).filter)).toBe('none');
 });

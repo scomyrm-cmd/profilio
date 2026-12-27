@@ -1,7 +1,8 @@
 'use client';
 
 import {createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode} from 'react';
-import {backgroundMusic, profile} from '@/lib/profile';
+import {backgroundMusic} from '@/lib/profile';
+import type {PublicProfile} from '@/lib/profile-core';
 import type {Track} from '@/lib/spotify';
 import {Arrow, SpotifyIcon} from './icons';
 import {usePathname} from 'next/navigation';
@@ -129,7 +130,7 @@ function MusicDock() {
   </div>;
 }
 
-export function MusicSection({tracks}: {tracks: Track[]}) {
+export function MusicSection({tracks, profile}: {tracks: Track[]; profile: PublicProfile}) {
   const music = useMusic();
   return <div className="spotify-block music-section reveal" id="listening">
     <div className="mini-heading"><span className="mono">THE SOUNDTRACK</span><SpotifyIcon/></div>
@@ -143,7 +144,7 @@ export function MusicSection({tracks}: {tracks: Track[]}) {
       {music.error && <p className="music-error" role="status">{music.error}</p>}
     </div>
     <noscript><div className="music-native"><p>{backgroundMusic.artist} — {backgroundMusic.title}</p><audio controls preload="none" loop src={backgroundMusic.src}>Your browser doesn’t support audio playback.</audio></div></noscript>
-    <div className="playlist-card"><span className="mono">MY SPOTIFY PLAYLIST</span><h4>{profile.spotifyPlaylist.title}</h4><a className="spotify-link" href={profile.spotifyPlaylist.url} target="_blank" rel="noopener noreferrer"><SpotifyIcon/><span>Open playlist in Spotify</span><Arrow diagonal/></a><a className="spotify-profile text-link" href={profile.spotify} target="_blank" rel="noopener noreferrer">Find me on Spotify <Arrow diagonal/></a></div>
+    <div className="playlist-card"><span className="mono">MY SPOTIFY PLAYLIST</span><h4>{profile.spotifyPlaylist.title}</h4><a className="spotify-link" href={profile.spotifyPlaylist.url} target="_blank" rel="noopener noreferrer"><SpotifyIcon/><span>Open playlist in Spotify</span><Arrow diagonal/></a>{profile.spotify && <a className="spotify-profile text-link" href={profile.spotify} target="_blank" rel="noopener noreferrer">Find me on Spotify <Arrow diagonal/></a>}</div>
     {tracks.length > 0 && <div className="top-tracks"><span className="mono">MY TOP TRACKS / LAST 4 WEEKS</span><ol>{tracks.map((track, index) => <li key={track.id}><span className="mono">0{index + 1}</span><a href={track.url} target="_blank" rel="noopener noreferrer"><strong>{track.title}</strong><small>{track.artists}</small><Arrow diagonal/></a></li>)}</ol></div>}
   </div>;
 }

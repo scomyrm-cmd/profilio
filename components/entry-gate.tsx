@@ -1,6 +1,6 @@
 'use client';
 
-import {useEffect, useRef, useState, type FormEvent, type KeyboardEvent} from 'react';
+import {useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent} from 'react';
 import {entryChallenges, entryHints, chooseEntryChallenge, matchesEntryPhrase} from '@/lib/entry-challenges';
 import {Asterisk, Arrow} from './icons';
 
@@ -14,6 +14,7 @@ export function EntryGate() {
   const dialog = useRef<HTMLDialogElement>(null);
   const robotButton = useRef<HTMLButtonElement>(null);
   const hintText = useRef<HTMLParagraphElement>(null);
+  const successTitle = useRef<HTMLHeadingElement>(null);
   const approved = useRef(false);
   const mounted = useRef(false);
   const [dismissed, setDismissed] = useState(false);
@@ -24,6 +25,16 @@ export function EntryGate() {
   const [attempts, setAttempts] = useState(0);
   const [feedback, setFeedback] = useState('');
   const [confidence, setConfidence] = useState(42);
+
+  const finishEntry = useCallback(() => {
+    if (approved.current) return;
+    approved.current = true;
+    dialog.current?.close();
+    delete document.documentElement.dataset.entryGate;
+    setDismissed(true);
+    const main = document.getElementById('main');
+    if (main) {main.tabIndex = -1; main.focus({preventScroll: true});}
+  }, []);
 
   useEffect(() => {
     mounted.current = true;
@@ -50,8 +61,11 @@ export function EntryGate() {
   }, []);
 
   useEffect(() => {
-    if (complete) robotButton.current?.focus({preventScroll: true});
-  }, [complete]);
+    if (!complete) return;
+    successTitle.current?.focus({preventScroll: true});
+    const timer = setTimeout(finishEntry, 1600);
+    return () => clearTimeout(timer);
+  }, [complete, finishEntry]);
 
   useEffect(() => {
     if (hint >= 0) hintText.current?.scrollIntoView({block: 'nearest', behavior: 'auto'});
@@ -75,12 +89,7 @@ export function EntryGate() {
 
   function enter(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    approved.current = true;
-    dialog.current?.close();
-    delete document.documentElement.dataset.entryGate;
-    setDismissed(true);
-    const main = document.getElementById('main');
-    if (main) {main.tabIndex = -1; main.focus({preventScroll: true});}
+    finishEntry();
   }
 
   function answer() {setFeedback(''); setComplete(true);}
@@ -100,7 +109,7 @@ export function EntryGate() {
   return <dialog ref={dialog} open className={`entry-dialog entry-accent-${challenge.accent}`} aria-labelledby="entry-title" aria-describedby="entry-description" aria-modal="true" onKeyDown={containKeyboardFocus}
     onCancel={event => event.preventDefault()}
     onClose={() => {
-      // Escape, backdrop clicks, and challenge answers never approve entry.
+      // Escape and backdrop clicks do not approve entry.
       if (mounted.current && !approved.current && dialog.current && !dialog.current.open) {
         try {dialog.current.showModal();} catch {dialog.current.open = true;}
       }
@@ -110,7 +119,7 @@ export function EntryGate() {
       <div className="entry-intro"><span className="mono">BEFORE YOU WANDER IN</span><h1 id="entry-title" tabIndex={-1} autoFocus>One tiny<br/><em>vibe check.</em></h1><p>A very unserious entrance exam.</p></div>
       <div className="entry-card">
         <div className="entry-card-top mono"><span><i/>{complete ? 'VERDICT: YOU’RE TUFF' : challenge.label}</span><span>{String(index).padStart(2, '0')} / {entryChallenges.length}</span></div>
-        {complete ? <div className="entry-punchline" role="status"><span className="entry-success-mark" data-testid="entry-success-check" aria-hidden="true"><svg width="64" height="64" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="29"/><path d="m19 32 9 9 18-20"/></svg></span><h2>you're tuff not a robot</h2><p id="entry-description">{challenge.answer}</p><p className="entry-success-next">One last click, then you’re in.</p></div> : <div className="entry-challenge">
+        {complete ? <div className="entry-punchline" role="status"><span className="entry-success-mark" data-testid="entry-success-check" aria-hidden="true"><svg width="64" height="64" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="29"/><path d="m19 32 9 9 18-20"/></svg></span><h2 ref={successTitle} tabIndex={-1}>you're tuff not a robot</h2><p id="entry-description">{challenge.answer}</p><p className="entry-success-next">You’re in. Opening the site…</p></div> : <div className="entry-challenge">
           <h2>{challenge.title}</h2><p id="entry-description">{description}</p>
           {challenge.kind === 'captcha' && <button type="button" className="entry-captcha" onClick={answer}><span className="entry-checkbox" aria-hidden="true"/><span>I’m not a robot</span><span className="entry-captcha-stamp" aria-hidden="true"><Asterisk/><small>probably.</small></span></button>}
           {challenge.kind === 'code' && <div className="entry-code" aria-hidden="true"><span>const</span> vibe = <em>"immaculate"</em><i>_</i></div>}
