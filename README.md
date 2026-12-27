@@ -30,7 +30,7 @@ Browser tests expect a running production server at `http://127.0.0.1:3000`. Set
 
 ## Owner studio: skills and certificates
 
-Open `https://bouya.xyz/admin` to sign in with GitHub. Access is restricted to the immutable GitHub ID `350811452` (the verified owner of this repository, `scomyrm-cmd`). Other accounts are rejected at the OAuth callback and every management endpoint. Public visitors never see the owner menu. After signing in, a small owner menu appears on the portfolio.
+Open `https://bouya.xyz/blablablabliblibliblublublu` to sign in with GitHub. Access is restricted to the immutable GitHub ID `350811452` (the verified owner of this repository, `scomyrm-cmd`). Other accounts are rejected at the OAuth callback and every management endpoint. Public visitors never see the owner menu. After signing in, a small owner menu appears on the portfolio.
 
 The studio supports certificates and skill/learning entries from Google, Google Cloud, Anthropic/Claude, IBM, or any custom source. Add a title, issuer, optional earned month, short description, HTTPS credential link, and PDF/JPG/PNG/WebP attachment (up to 3 MB). Certificates require a file or credential link; skills can stand alone. New entries start as private drafts. Check **Show on my portfolio** to publish to the Learning section. Edit, unpublish, or remove entries in the studio. Nothing is automatically described as issuer-verified.
 
@@ -40,7 +40,7 @@ Uploads and the metadata index live in the connected **private** Vercel Blob sto
 
 1. Register an OAuth app at https://github.com/settings/applications/new . Name: **Bouya Owner Studio**. Homepage: `https://bouya.xyz`. Authorization callback: `https://bouya.xyz/api/auth/callback/github`.
 2. Generate the app’s client secret. In the **bouya-portfolio** Vercel project’s Production environment variables, privately save `AUTH_GITHUB_ID` (Client ID) and `AUTH_GITHUB_SECRET` (Client secret). Do not put secrets in chat or GitHub.
-3. `AUTH_SECRET`, `AUTH_URL=https://bouya.xyz`, and `BLOB_READ_WRITE_TOKEN` are already provisioned on the production project. Redeploy after adding the GitHub values, then visit `/admin` and continue with the `scomyrm-cmd` GitHub account.
+3. `AUTH_SECRET`, `AUTH_URL=https://bouya.xyz`, and `BLOB_READ_WRITE_TOKEN` are already provisioned on the production project. Redeploy after adding the GitHub values, then visit `/blablablabliblibliblublublu` and continue with the `scomyrm-cmd` GitHub account.
 
 When a client secret is already saved in a sensitive Vercel variable with another name, set `AUTH_GITHUB_SECRET_ENV` to that variable’s name. The server reads that protected value directly; it does not copy it into GitHub or browser code. `AUTH_GITHUB_SECRET`, when set, takes precedence over this optional alias.
 

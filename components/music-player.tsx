@@ -5,6 +5,7 @@ import {backgroundMusic, profile} from '@/lib/profile';
 import type {Track} from '@/lib/spotify';
 import {Arrow, SpotifyIcon} from './icons';
 import {usePathname} from 'next/navigation';
+import {OWNER_STUDIO_PATH} from '@/lib/owner';
 
 type MusicState = {
   playing: boolean; buffering: boolean; muted: boolean; volume: number;
@@ -101,7 +102,7 @@ export function MusicProvider({children}: {children: ReactNode}) {
       onTimeUpdate={event => setCurrentTime(event.currentTarget.currentTime)}
       onLoadedMetadata={event => {const value = event.currentTarget.duration; if (Number.isFinite(value)) {setDuration(value); setReady(true);}}}
       onError={() => {setPlaying(false); setBuffering(false); setError('Music couldn’t be loaded. Try again.');}}/>
-    {!pathname.startsWith('/admin') && <MusicDock/>}
+    {!pathname.startsWith(OWNER_STUDIO_PATH) && <MusicDock/>}
     <noscript><style>{'.music-dock,.track-player-controls{display:none!important}'}</style></noscript>
   </MusicContext.Provider>;
 }

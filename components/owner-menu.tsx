@@ -2,6 +2,7 @@
 import {useEffect, useState} from 'react';
 import {signOut} from 'next-auth/react';
 import {Arrow} from './icons';
+import {OWNER_STUDIO_PATH} from '@/lib/owner';
 
 export function OwnerMenu() {
   const [owner, setOwner] = useState(false);
@@ -11,5 +12,5 @@ export function OwnerMenu() {
     return () => controller.abort();
   }, []);
   if (!owner) return null;
-  return <details className="owner-menu"><summary><Arrow diagonal/> Owner menu</summary><div><span className="mono">JUST YOUR CORNER</span><a href="/admin">Skills & certificates <Arrow diagonal/></a><button onClick={() => signOut({redirectTo: '/'})}>Sign out</button></div></details>;
+  return <details className="owner-menu"><summary><Arrow diagonal/> Owner menu</summary><div><span className="mono">JUST YOUR CORNER</span><a href={OWNER_STUDIO_PATH}>Skills & certificates <Arrow diagonal/></a><button onClick={() => signOut({redirectTo: '/'})}>Sign out</button></div></details>;
 }

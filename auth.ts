@@ -1,6 +1,6 @@
 import NextAuth from 'next-auth';
 import GitHub from 'next-auth/providers/github';
-import {isOwnerId, maySignIn} from '@/lib/owner';
+import {isOwnerId, maySignIn, OWNER_STUDIO_PATH} from '@/lib/owner';
 import {githubOAuthConfig} from '@/lib/github-auth-config';
 
 const github = githubOAuthConfig(process.env);
@@ -18,7 +18,7 @@ export const {handlers, auth, signIn, signOut} = NextAuth({
     checks: ['pkce', 'state'],
   })],
   session: {strategy: 'jwt', maxAge: 8 * 60 * 60},
-  pages: {signIn: '/admin', error: '/admin'},
+  pages: {signIn: OWNER_STUDIO_PATH, error: OWNER_STUDIO_PATH},
   callbacks: {
     signIn({account, profile}) {return maySignIn(account?.provider, profile);},
     jwt({token, account, profile}) {

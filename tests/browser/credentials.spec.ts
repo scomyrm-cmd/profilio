@@ -2,6 +2,7 @@ import {test, expect, type BrowserContext} from '@playwright/test';
 import {encode} from 'next-auth/jwt';
 import sharp from 'sharp';
 import AxeBuilder from '@axe-core/playwright';
+import {OWNER_STUDIO_PATH} from '../../lib/owner';
 
 test.skip(process.env.CERTIFICATE_E2E !== '1', 'Requires isolated local Blob emulator and a test-only Auth.js secret.');
 test.describe.configure({mode: 'serial'});
@@ -14,7 +15,8 @@ const endpoint = '/api/admin/credentials';
 const fields = {kind:'certificate', title:'E2E learning certificate', issuer:'IBM', date:'2026-12', description:'A test-only entry in isolated storage.', url:'https://example.com/credential', published:'false'};
 
 test('anonymous and non-owner visitors cannot reach any management action', async ({page, request, context}) => {
-  await page.goto('/admin');
+  expect((await request.get('/admin')).status()).toBe(404);
+  await page.goto(OWNER_STUDIO_PATH);
   await expect(page.getByRole('button', {name:/Continue with GitHub/})).toBeVisible();
   await expect(page.getByTestId('entry-gate')).toHaveCount(0);
   await expect(page.locator('.music-dock')).toHaveCount(0);
@@ -26,7 +28,7 @@ test('anonymous and non-owner visitors cannot reach any management action', asyn
   expect((await context.request.get(endpoint)).status()).toBe(401);
   await context.clearCookies();
   const csrf = await (await context.request.get('/api/auth/csrf')).json();
-  const signIn = await context.request.post('/api/auth/signin/github', {form:{csrfToken:csrf.csrfToken, callbackUrl:'/admin'}, headers:{'X-Auth-Return-Redirect':'1'}, maxRedirects:0});
+  const signIn = await context.request.post('/api/auth/signin/github', {form:{csrfToken:csrf.csrfToken, callbackUrl:OWNER_STUDIO_PATH}, headers:{'X-Auth-Return-Redirect':'1'}, maxRedirects:0});
   const authorization = new URL((await signIn.json()).url);
   expect(authorization.origin).toBe('https://github.com');
   expect(authorization.searchParams.get('scope')).toBe('read:user');
@@ -36,7 +38,7 @@ test('anonymous and non-owner visitors cannot reach any management action', asyn
 
 test('owner can save private drafts, publish, edit, and remove entries with persistent files', async ({page, context, browser}) => {
   await ownerCookie(context);
-  await page.goto('/admin');
+  await page.goto(OWNER_STUDIO_PATH);
   await expect(page.getByRole('button', {name:'＋ Add an entry'})).toBeVisible();
   await page.getByRole('button', {name:'＋ Add an entry'}).click();
   await expect(page.getByLabel('Title', {exact:true})).toBeFocused();
@@ -69,7 +71,7 @@ test('owner can save private drafts, publish, edit, and remove entries with pers
   await page.getByRole('button', {name:"I'm a robot", exact:true}).click();
   await expect(page.locator('.owner-menu')).toBeVisible();
   await expect(page.locator('.credential-row')).toContainText(fields.title);
-  await page.goto('/admin');
+  await page.goto(OWNER_STUDIO_PATH);
   await page.locator('.admin-entry').getByRole('button', {name:'Edit'}).click();
   await page.getByLabel('Show on my portfolio').uncheck();
   await page.getByRole('button', {name:'Save entry'}).click();
@@ -103,7 +105,7 @@ test('uploads reject disguised content and over-limit bodies; real images are re
 
 test('the studio and forms work on small phones, tablets, and desktop with accessible labels', async ({page,context}) => {
   await ownerCookie(context);
-  await page.goto('/admin');
+  await page.goto(OWNER_STUDIO_PATH);
   await page.getByRole('button', {name:'＋ Add an entry'}).click();
   await page.getByLabel('Entry type').selectOption('skill');
   for (const width of [320,390,768,1440]) {
