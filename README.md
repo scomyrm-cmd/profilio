@@ -28,7 +28,29 @@ Browser tests expect a running production server at `http://127.0.0.1:3000`. Set
 - `app/globals.css`: colors, responsive layouts, and animations.
 - `components/`: reusable navigation, copy control, artwork, project explorer, and icons.
 
-## GitHub
+## Owner studio: skills and certificates
+
+Open `https://bouya.xyz/admin` to sign in with GitHub. Access is restricted to the immutable GitHub ID `350811452` (the verified owner of this repository, `scomyrm-cmd`). Other accounts are rejected at the OAuth callback and every management endpoint. Public visitors never see the owner menu. After signing in, a small owner menu appears on the portfolio.
+
+The studio supports certificates and skill/learning entries from Google, Google Cloud, Anthropic/Claude, IBM, or any custom source. Add a title, issuer, optional earned month, short description, HTTPS credential link, and PDF/JPG/PNG/WebP attachment (up to 3 MB). Certificates require a file or credential link; skills can stand alone. New entries start as private drafts. Check **Show on my portfolio** to publish to the Learning section. Edit, unpublish, or remove entries in the studio. Nothing is automatically described as issuer-verified.
+
+Uploads and the metadata index live in the connected **private** Vercel Blob store `bouya-certificates`. Files and drafts are not committed to GitHub or stored in browser storage. Published file downloads go through an authorization-aware route; draft files require an owner session. Metadata is read from origin for current publish decisions, with ETag conditional writes and revision checks to avoid overwriting another tab’s edits. Images are validated, re-encoded as WebP, and stripped of metadata. PDFs are served as downloads with `nosniff` and a sandbox CSP. All writes verify the owner session and configured request origin. Auth.js manages GitHub OAuth state, PKCE, CSRF protection, and encrypted HttpOnly session cookies (eight-hour lifetime, Secure on HTTPS). No repository or write permissions are requested and GitHub access tokens are never exposed to browser code.
+
+### One-time GitHub connection
+
+1. Register an OAuth app at https://github.com/settings/applications/new . Name: **Bouya Owner Studio**. Homepage: `https://bouya.xyz`. Authorization callback: `https://bouya.xyz/api/auth/callback/github`.
+2. Generate the app’s client secret. In the **bouya-portfolio** Vercel project’s Production environment variables, privately save `AUTH_GITHUB_ID` (Client ID) and `AUTH_GITHUB_SECRET` (Client secret). Do not put secrets in chat or GitHub.
+3. `AUTH_SECRET`, `AUTH_URL=https://bouya.xyz`, and `BLOB_READ_WRITE_TOKEN` are already provisioned on the production project. Redeploy after adding the GitHub values, then visit `/admin` and continue with the `scomyrm-cmd` GitHub account.
+
+Missing OAuth configuration leaves sign-in disabled and all management endpoints protected. This is independent of the portfolio’s playful welcome puzzle. The studio is excluded from indexing; obscuring a URL is never used as authentication.
+
+For local development, use a separate OAuth app with callback `http://localhost:3000/api/auth/callback/github`, set `AUTH_URL=http://localhost:3000`, a random `AUTH_SECRET`, the app credentials, and a private development Blob store in `.env.local`.
+
+The credential browser tests use Auth.js-signed **test-only** sessions and an in-process Blob emulator, with no production auth bypass or live data changes. Run them against a local production build with `CERTIFICATE_E2E=1`, test OAuth variables, `AUTH_URL=http://127.0.0.1:3000`, `AUTH_TRUST_HOST=true`, `BLOB_READ_WRITE_TOKEN=vercel_blob_rw_teststore_test`, and `NODE_OPTIONS=--import=./tests/fixtures/blob-emulator.mjs`. Use a disposable random test `AUTH_SECRET`. The emulator activates only with both the explicit test flag and exact dummy Blob token. Regular browser tests skip these isolated cases.
+
+References: https://authjs.dev/guides/configuring-github and https://vercel.com/docs/vercel-blob/private-storage .
+
+## Public GitHub projects
 
 The server fetches **all public repositories** owned by `scomyrm-cmd`, follows pagination, excludes private repositories even if an optional server-side `GITHUB_TOKEN` is configured, and caches successful requests for one hour. Tokens never go to the browser. The repository index has search, language filtering, updated/name sorting, load more, fork/archive labels, and honest empty/error states. Invalid demo URLs are excluded. Descriptions come directly from GitHub; missing descriptions stay explicitly missing.
 

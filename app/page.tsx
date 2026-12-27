@@ -7,6 +7,9 @@ import {HeroScene} from '@/components/hero-scene';
 import {ProjectExplorer} from '@/components/project-explorer';
 import {Arrow, Asterisk} from '@/components/icons';
 import {MusicSection} from '@/components/music-player';
+import {EntryGate} from '@/components/entry-gate';
+import {CredentialsSection} from '@/components/credentials';
+import {OwnerMenu} from '@/components/owner-menu';
 export const revalidate = 3600;
 
 export default async function Home() {
@@ -16,7 +19,7 @@ export default async function Home() {
     return repo ? [{...feature, repo}] : [];
   });
   return <>
-    <SiteEffects/><Navigation/>
+    <EntryGate/><SiteEffects/><Navigation/><OwnerMenu/>
     <main id="main">
       <section className="hero section-shell" id="top" aria-labelledby="hero-title">
         <div className="hero-topline mono"><span><i className="status-dot"/> A PERSONAL CORNER OF THE INTERNET</span><span className="hero-location">MOROCCO <span aria-hidden="true">↗</span></span></div>
@@ -43,6 +46,7 @@ export default async function Home() {
         {[{no: '01', symbol: '</>', title: 'An idea → something useful', text: 'Turning the little “what if?” moments into websites and apps people can actually use.'}, {no: '02', symbol: '{?}', title: 'Looking beneath the surface', text: 'Exploring cybersecurity, asking how systems work, and learning how to make things safer.'}, {no: '03', symbol: '↻', title: 'Try. Break. Learn. Repeat.', text: 'Experimenting, making mistakes, and getting a little further than I was yesterday.'}, {no: '04', symbol: '↗', title: 'Away from the keyboard', text: 'Skating, watching films, and finding ideas in places that don’t come with a screen.'}].map(item => <div className="exploration-row reveal" key={item.no}><span className="mono exploration-number">{item.no}</span><span className="exploration-symbol" aria-hidden="true">{item.no === '04' ? <Arrow diagonal/> : item.symbol}</span><h3>{item.title}</h3><p>{item.text}</p></div>)}
       </div></section>
 
+      <CredentialsSection/>
       <section className="offscreen-section" id="offscreen" aria-labelledby="offscreen-title"><div className="section-shell section-space"><div className="section-title reveal"><div><span className="mono eyebrow">04 / WHEN THE LAPTOP CLOSES</span><h2 id="offscreen-title">A life beyond<br/><em>the semicolon.</em></h2></div><span className="offscreen-mark" aria-hidden="true">&</span></div><div className="culture-grid">
         <div className="shows-block reveal"><div className="mini-heading"><span className="mono">THE SERIES SHELF</span><Arrow diagonal className="arrow-down-left"/></div><h3>One more episode.</h3><p>Stories, complicated characters, and the occasional questionable decision.</p><ol className="show-list">{profile.shows.map((show, i) => <li key={show}><span className="mono">0{i + 1}</span><span className={`show-title show-${i}`}>{show}</span><span className="show-star" aria-hidden="true">✳</span></li>)}</ol></div>
         <MusicSection tracks={spotify.available ? spotify.tracks : []}/>

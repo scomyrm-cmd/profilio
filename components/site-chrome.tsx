@@ -31,7 +31,7 @@ export function Navigation() {
   return <header className="site-header">
     <a className="wordmark" href="#top" aria-label="Islam Nor Bouya, back to top">b<span>®</span><span className="wordmark-label">BOUYA<br/>PERSONAL SPACE</span></a>
     <nav aria-label="Main navigation" className={open ? 'navigation is-open' : 'navigation'} id="main-navigation">
-      {[['#work', 'Work'], ['#about', 'About'], ['#offscreen', 'Off screen'], ['#contact', 'Say hi']].map(([href, label], index) => <a key={href} href={href} onClick={() => setOpen(false)}><span className="nav-index">0{index + 1}</span>{label}{index === 3 && <Arrow diagonal/>}</a>)}
+      {[['#work', 'Work'], ['#about', 'About'], ['#learning', 'Learning'], ['#offscreen', 'Off screen'], ['#contact', 'Say hi']].map(([href, label], index) => <a key={href} href={href} onClick={() => setOpen(false)}><span className="nav-index">0{index + 1}</span>{label}{href === '#contact' && <Arrow diagonal/>}</a>)}
     </nav>
     <div className="header-controls"><button className="motion-toggle" onClick={toggleMotion} aria-pressed={paused} title={paused ? 'Resume animations' : 'Pause animations'} aria-label={paused ? 'Resume animations' : 'Pause animations'}><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">{paused ? <path d="m5 3 8 5-8 5V3Z"/> : <path d="M5 3v10M11 3v10"/>}</svg></button><button className="menu-toggle" aria-controls="main-navigation" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'Close' : 'Menu'}<span aria-hidden="true">{open ? '−' : '+'}</span></button></div>
   </header>;

@@ -4,6 +4,7 @@ import {createContext, useCallback, useContext, useEffect, useRef, useState, typ
 import {backgroundMusic, profile} from '@/lib/profile';
 import type {Track} from '@/lib/spotify';
 import {Arrow, SpotifyIcon} from './icons';
+import {usePathname} from 'next/navigation';
 
 type MusicState = {
   playing: boolean; buffering: boolean; muted: boolean; volume: number;
@@ -30,6 +31,7 @@ function VolumeIcon({muted}: {muted: boolean}) {
 }
 
 export function MusicProvider({children}: {children: ReactNode}) {
+  const pathname = usePathname();
   const audio = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
   const [buffering, setBuffering] = useState(false);
@@ -99,7 +101,7 @@ export function MusicProvider({children}: {children: ReactNode}) {
       onTimeUpdate={event => setCurrentTime(event.currentTarget.currentTime)}
       onLoadedMetadata={event => {const value = event.currentTarget.duration; if (Number.isFinite(value)) {setDuration(value); setReady(true);}}}
       onError={() => {setPlaying(false); setBuffering(false); setError('Music couldn’t be loaded. Try again.');}}/>
-    <MusicDock/>
+    {!pathname.startsWith('/admin') && <MusicDock/>}
     <noscript><style>{'.music-dock,.track-player-controls{display:none!important}'}</style></noscript>
   </MusicContext.Provider>;
 }
