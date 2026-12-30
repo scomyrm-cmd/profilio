@@ -1,6 +1,8 @@
 # Bouya — Islam Nor Bouya’s portfolio
 
-A complete personal portfolio built with Next.js App Router, TypeScript, Tailwind CSS 4, and custom CSS/SVG artwork. Near-black surfaces, dim blue, violet, teal and rose accents, editorial typography, and a few skate-inspired details.
+A personal portfolio built with Next.js App Router, TypeScript and Tailwind CSS 4. The illustrated landscapes in `public/` are original generated artwork compressed as WebP. The Atlas scene also appears on the link preview. Select another scene with the arrow buttons or a horizontal swipe. The matching accent colour carries through the page.
+
+The hero uses CSS for drift, stars and shooting stars. Pointer movement adds a small amount of parallax. The header pause button and reduced-motion preference disable continuous motion. The kickflip control lives alongside the profile photo.
 
 ## Run
 
@@ -62,9 +64,9 @@ References: https://authjs.dev/guides/configuring-github and https://vercel.com/
 
 ## Public GitHub projects
 
-The server fetches **all public repositories** owned by `scomyrm-cmd`, follows pagination, excludes private repositories even if an optional server-side `GITHUB_TOKEN` is configured, and caches successful requests for one hour. Tokens never go to the browser. The repository index has search, language filtering, updated/name sorting, load more, fork/archive labels, and honest empty/error states. Invalid demo URLs are excluded. Descriptions come directly from GitHub; missing descriptions stay explicitly missing.
+The server fetches **all public repositories** owned by `scomyrm-cmd`, follows pagination, excludes private repositories even if an optional server-side `GITHUB_TOKEN` is configured, and caches successful requests for one hour. Tokens never go to the browser. The repository index has search, language filtering, updated/name sorting, load more, fork/archive labels, and honest empty/error states. Invalid demo URLs are excluded. Descriptions come directly from GitHub; empty descriptions are omitted.
 
-Selected project summaries are editorial text grounded in the linked public README or this repository. Covers are original abstract/typographic artwork, not screenshots. The Anwal project identifies itself as an independent demonstration in its README; this portfolio makes no claim of official school authorization.
+Selected project summaries are editorial text grounded in the linked public README or this repository. Project covers combine the landscape illustrations with custom typography. The Anwal project identifies itself as an independent demonstration in its README; this portfolio makes no claim of official school authorization.
 
 If GitHub is unavailable, a dated public metadata snapshot is shown with a retry action. `data/projects-snapshot.json` contains only public metadata verified on 24 December 2026. Update it when needed. `/api/projects` exposes sanitized public metadata only.
 
@@ -86,7 +88,7 @@ This is a welcome joke, not authentication or a real CAPTCHA service. Answers st
 
 The user supplied `C418 - Aria Math (Only The Good Part) (Slowed).mp3` for this website. Its exact original bytes are served from `public/audio/aria-math-slowed.mp3`; no other audio is fetched or reconstructed. The track is approximately 3:15 long. SHA-256: `b909b351376434c811e5c6c1223d7432771b344e7c9dd76941da041f3bec5e8b`.
 
-A single player lives in the root layout and continues while visitors browse the page. It starts silent, does not autoplay, and uses `preload="none"` to avoid downloading the audio before a visitor presses play. Initial volume is 18%; volume preferences are stored locally, but playback never restarts automatically after a reload. Play/pause and mute are available in a small fixed control bar. The music section also supports seeking and volume, has a native audio fallback without JavaScript, and handles blocked or failed playback. Only the supplied MP3 repeats. Playlist tracks are opened in Spotify.
+A single player lives in the root layout and continues while visitors browse the page. It starts silent, does not autoplay, and uses `preload="none"` to avoid downloading the audio before a visitor presses play. Initial volume is 18%; volume preferences are stored locally, but playback never restarts automatically after a reload. Play and pause are in the fixed header. Mute appears during playback. The music section also supports seeking and volume, has a native audio fallback without JavaScript, and handles blocked or failed playback. Only the supplied MP3 repeats. Playlist tracks are opened in Spotify.
 
 ## Movies and series
 
@@ -104,8 +106,6 @@ Semantic landmarks, skip link, visible focus, keyboard navigation, accessible mo
 ## Deployment
 
 Vercel project: `bouya-portfolio`, Next.js, Node.js 24, `npm ci`, `npm run build`. Custom domain: `bouya.xyz`.
-
-As of setup, the domain uses external registrar nameservers and its apex points to a parking IP. Add the Vercel-recommended apex A record at the authoritative DNS provider to finish custom-domain routing; verify the current recommendation in the project’s Domains settings before changing DNS. Keep unrelated mail/TXT records intact. Vercel owns the project configuration; the external registrar owns DNS.
 
 API references:
 - https://docs.github.com/en/rest/repos/repos#list-repositories-for-a-user

@@ -37,10 +37,10 @@ export const backgroundMusic = {
 // A feature is displayed only when its repository is present in the public API.
 export const featuredProjects = [
   {name: 'ts-lwk-good', title: 'Anwal Digital', kind: 'School website / Campus OS',
-    summary: 'A public school website and editorial platform for Collège Anwal, Khénifra, built around the Campus OS workspace.',
+    summary: 'A home for school news, activities and the Campus OS workspace at Collège Anwal in Khénifra.',
     cover: 'campus', source: 'https://github.com/scomyrm-cmd/ts-lwk-good/blob/main/README.md'},
-  {name: 'profilio', title: 'This little corner.', kind: 'Personal website',
-    summary: 'My own space on the web. Projects, interests, and a few things that make me, me.',
+  {name: 'profilio', title: 'Bouya.xyz', kind: 'Personal website',
+    summary: 'My portfolio, with a randomized entrance puzzle, interactive landscapes and a soundtrack.',
     cover: 'portfolio', source: 'https://github.com/scomyrm-cmd/profilio'},
 ] as const;
 

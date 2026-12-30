@@ -1,29 +1,163 @@
 'use client';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { ArrowDown, ArrowLeft, ArrowRight } from 'lucide-react';
 import Image from 'next/image';
-import {useEffect, useRef, useState} from 'react';
-import {Asterisk} from './icons';
-import type {PublicProfile} from '@/lib/profile-core';
 
-export function HeroScene({profile}: {profile: PublicProfile}) {
-  const firstName = profile.name.split(/\s+/)[0];
-  const codeName = firstName.toLowerCase().replace(/[^a-z0-9_]/g, '') || 'learner';
+const scenes = [
+  { id: 'atlas', title: 'Atlas nights', alt: 'A skater above a mountain valley under a crescent moon' },
+  { id: 'rooftops', title: 'Afterglow', alt: 'The skater on a rooftop above a pink city sunset' },
+  { id: 'atlantic', title: 'Northern lights', alt: 'A lighthouse and the skater beneath a green aurora' },
+];
+
+export function HeroScene({ children }: { children: ReactNode }) {
+  const [scene, setScene] = useState(0);
+  const [ready, setReady] = useState(0);
+  const [loaded, setLoaded] = useState([0]);
+  const sky = useRef<HTMLDivElement>(null);
+  const swipe = useRef<{ x: number; y: number } | null>(null);
+  const frame = useRef(0);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.scene = scenes[ready].id;
+    return () => {
+      delete root.dataset.scene;
+      cancelAnimationFrame(frame.current);
+    };
+  }, [ready]);
+
+  useEffect(() => {
+    if (scene === ready) return;
+    const picture = new window.Image();
+    let cancelled = false;
+    picture.onload = () => {
+      if (!cancelled) setReady(scene);
+    };
+    picture.onerror = () => {
+      if (!cancelled) setScene(ready);
+    };
+    picture.src = '/' + scenes[scene].id + '.webp';
+    return () => {
+      cancelled = true;
+    };
+  }, [scene, ready]);
+
+  function change(direction: number) {
+    const next = (scene + direction + scenes.length) % scenes.length;
+    if (!loaded.includes(next)) setLoaded([...loaded, next]);
+    setScene(next);
+  }
+
+  function move(x: number, y: number) {
+    if (
+      document.documentElement.dataset.motion === 'paused' ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    )
+      return;
+    cancelAnimationFrame(frame.current);
+    frame.current = requestAnimationFrame(() => {
+      if (sky.current) sky.current.style.transform = 'translate3d(' + x * 14 + 'px,' + y * 12 + 'px,0)';
+    });
+  }
+
+  return (
+    <section
+      className="hero"
+      id="top"
+      aria-labelledby="hero-title"
+      onPointerMove={(event) => {
+        if (event.pointerType === 'mouse')
+          move(0.5 - event.clientX / innerWidth, 0.5 - event.clientY / innerHeight);
+      }}
+      onPointerLeave={() => move(0, 0)}
+      onTouchStart={(event) => {
+        const point = event.touches[0];
+        swipe.current =
+          event.touches.length === 1 && !(event.target as Element).closest('a,button')
+            ? { x: point.clientX, y: point.clientY }
+            : null;
+      }}
+      onTouchEnd={(event) => {
+        if (!swipe.current) return;
+        const point = event.changedTouches[0];
+        const dx = point.clientX - swipe.current.x;
+        if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(point.clientY - swipe.current.y))
+          change(dx < 0 ? 1 : -1);
+        swipe.current = null;
+      }}
+    >
+      <div className="hero-scene">
+        <div className="panorama" ref={sky}>
+          {scenes.map(
+            ({ id, alt }, index) =>
+              loaded.includes(index) && (
+                <Image
+                  key={id}
+                  className={ready === index ? 'current' : ''}
+                  aria-hidden={ready !== index}
+                  src={'/' + id + '.webp'}
+                  alt={alt}
+                  unoptimized
+                  fill
+                  priority={index === 0}
+                  loading={index ? 'eager' : undefined}
+                />
+              ),
+          )}
+        </div>
+        <div className="starlight" aria-hidden="true">
+          {Array.from({ length: 36 }, (_, i) => (
+            <i
+              key={i}
+              style={{
+                left: ((i * 61.7) % 100) + '%',
+                top: ((i * 23.3) % 43) + '%',
+                animationDelay: -i * 0.83 + 's',
+              }}
+            />
+          ))}
+        </div>
+        <div className="meteor" aria-hidden="true" />
+        <div className="meteor second" aria-hidden="true" />
+      </div>
+      <div className="section-shell hero-grid">{children}</div>
+      <div className="hero-bottom section-shell">
+        <a href="#work" className="scroll-cue mono">
+          <ArrowDown size={17} />
+          Scroll to explore
+        </a>
+        <div className="scenes" role="group" aria-label="Landscape scenes">
+          <span className="scene-name mono" aria-live="polite" aria-atomic="true">
+            <b>0{ready + 1}</b>
+            <span key={ready}>{scenes[ready].title}</span>
+          </span>
+          <button aria-label="Previous scene" onClick={() => change(-1)}>
+            <ArrowLeft size={18} />
+          </button>
+          <button aria-label="Next scene" onClick={() => change(1)}>
+            <ArrowRight size={18} />
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function Skateboard() {
   const [flipping, setFlipping] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(() => () => {if (timer.current) clearTimeout(timer.current);}, []);
-  function flip() {setFlipping(true); if (timer.current) clearTimeout(timer.current); timer.current = setTimeout(() => setFlipping(false), 950);}
-  return <div className="hero-scene">
-    <div className="scene-grid" aria-hidden="true"/>
-    <span className="scene-coordinate mono" aria-hidden="true">IDEAS IN MOTION ↘</span>
-    <div className="code-window" aria-hidden="true">
-      <div className="window-bar"><div className="window-dots"><i/><i/><i/></div><span>{firstName.toLowerCase()} / currently.figuring.it.out</span><span>↗</span></div>
-      <div className="code-body"><span className="code-comment">// no final version of me yet.</span><div><span className="code-pink">const</span> {codeName} = {'{'}</div><div className="code-indent">basedIn: <span className="code-lime">"{profile.country}"</span>,</div><div className="code-indent">curiosity: <span className="code-lime">Infinity</span>,</div><div className="code-indent">status: <span className="code-lime">"building"</span></div><div>{'}'};</div><div className="code-last">keepExploring()<span className="code-cursor">_</span></div></div>
-      <div className="window-status"><span><i/> a work in progress</span><span>UTF-8</span></div>
-    </div>
-    <div className={`skateboard ${flipping ? 'is-flipping' : ''}`} aria-hidden="true"><div className="deck"><span className="deck-bolts top"/><div className="deck-orbits"><i/><i/><i/></div><b>KEEP<br/>GOING.</b><Asterisk className="deck-star"/><span className="deck-sign">bouya / 01</span><span className="deck-bolts bottom"/></div><span className="skate-wheel wheel-one"/><span className="skate-wheel wheel-two"/></div>
-    <div className="profile-sticker"><span className="sticker-tape" aria-hidden="true"/><Image src={profile.imageSrc} alt={`${profile.name}’s chosen profile picture`} width={160} height={160} priority sizes="(max-width: 600px) 115px, 160px"/><span className="mono">the internet version of me ↗</span></div>
-    <div className="curiosity-sticker" aria-hidden="true">STAY<br/>CURIOUS<Asterisk/></div>
-    <svg className="scene-doodle" viewBox="0 0 150 90" fill="none" aria-hidden="true"><path d="M10 12c65-32 125 40 94 49-20 5-25-38 29-20m-13-9 17 9-10 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/></svg>
-    <button className="kickflip" onClick={flip} aria-label="Animate the skateboard kickflip">↻ <span>do a little kickflip</span></button>
-    <span className="sr-only" role="status">{flipping ? 'Kickflip!' : ''}</span>
-  </div>;
+  return (
+    <button
+      className="kickflip"
+      onClick={() => setFlipping(true)}
+      onAnimationEnd={() => setFlipping(false)}
+      aria-label="Animate the skateboard kickflip"
+    >
+      <span className={flipping ? 'board flipping' : 'board'} aria-hidden="true">
+        <i />
+        bouya.
+        <i />
+      </span>
+      Kickflip ↻
+    </button>
+  );
 }
