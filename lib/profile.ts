@@ -40,7 +40,7 @@ export const featuredProjects = [
     summary: 'A home for school news, activities and the Campus OS workspace at Collège Anwal in Khénifra.',
     cover: 'campus', source: 'https://github.com/scomyrm-cmd/ts-lwk-good/blob/main/README.md'},
   {name: 'profilio', title: 'Bouya.xyz', kind: 'Personal website',
-    summary: 'My portfolio, with a randomized entrance puzzle, interactive landscapes and a soundtrack.',
+    summary: 'My portfolio, with a randomized entrance puzzle, an interactive photo collage and a soundtrack.',
     cover: 'portfolio', source: 'https://github.com/scomyrm-cmd/profilio'},
 ] as const;
 

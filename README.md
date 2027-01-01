@@ -1,8 +1,15 @@
 # Bouya — Islam Nor Bouya’s portfolio
 
-A personal portfolio built with Next.js App Router, TypeScript and Tailwind CSS 4. The illustrated landscapes in `public/` are original generated artwork compressed as WebP. The Atlas scene also appears on the link preview. Select another scene with the arrow buttons or a horizontal swipe. The matching accent colour carries through the page.
+A personal portfolio built with Next.js App Router, TypeScript and Tailwind CSS 4. Use the arrow buttons or swipe to bring a different photograph to the front of the collage. The accent colour changes with the photo. The header pause button and reduced-motion preference disable drift and pointer parallax.
 
-The hero uses CSS for drift, stars and shooting stars. Pointer movement adds a small amount of parallax. The header pause button and reduced-motion preference disable continuous motion. The kickflip control lives alongside the profile photo.
+## Photography
+
+The site serves local WebP copies of these photographs under the [Unsplash License](https://unsplash.com/license).
+
+- [Skateboarding by Haewon Oh](https://unsplash.com/photos/qJ1kUxwcNO4)
+- [Marrakesh medina by Zoltan Fekeshazy](https://unsplash.com/photos/EP0riOCqb_M)
+- [Vinyl record by Angelica Teran](https://unsplash.com/photos/KYkdqJCWPkc)
+- [Code by Shahadat Rahman](https://unsplash.com/photos/BfrQnKBulYQ)
 
 ## Run
 
@@ -66,7 +73,7 @@ References: https://authjs.dev/guides/configuring-github and https://vercel.com/
 
 The server fetches **all public repositories** owned by `scomyrm-cmd`, follows pagination, excludes private repositories even if an optional server-side `GITHUB_TOKEN` is configured, and caches successful requests for one hour. Tokens never go to the browser. The repository index has search, language filtering, updated/name sorting, load more, fork/archive labels, and honest empty/error states. Invalid demo URLs are excluded. Descriptions come directly from GitHub; empty descriptions are omitted.
 
-Selected project summaries are editorial text grounded in the linked public README or this repository. Project covers combine the landscape illustrations with custom typography. The Anwal project identifies itself as an independent demonstration in its README; this portfolio makes no claim of official school authorization.
+Selected project summaries are editorial text grounded in the linked public README or this repository. Project covers combine photographs with custom typography. The Anwal project identifies itself as an independent demonstration in its README; this portfolio makes no claim of official school authorization.
 
 If GitHub is unavailable, a dated public metadata snapshot is shown with a retry action. `data/projects-snapshot.json` contains only public metadata verified on 24 December 2026. Update it when needed. `/api/projects` exposes sanitized public metadata only.
 

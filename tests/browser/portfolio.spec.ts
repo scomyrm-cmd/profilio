@@ -140,14 +140,14 @@ test('a failed audio load leaves a useful retry control', async ({page}) => {
   await expect(page.getByTestId('background-audio')).toHaveJSProperty('paused', true);
 });
 
-test('the scene switcher loads each landscape and wraps in both directions', async ({page})=>{
+test('the scene switcher brings each photograph forward and wraps in both directions', async ({page})=>{
   await page.emulateMedia({reducedMotion:'no-preference'});
   await openPortfolio(page);
   const current = page.locator('.panorama .current');
   const next = page.getByRole('button',{name:'Next scene'});
-  await expect(current).toHaveAttribute('src','/atlas.webp');
+  await expect(current).toHaveAttribute('src','/skate.webp');
   await expect(page.locator('.panorama')).toHaveCSS('animation-name','drift');
-  for (const id of ['rooftops','atlantic','atlas']){
+  for (const id of ['medina','vinyl','skate']){
     await next.click();
     await expect(current).toHaveAttribute('src','/'+id+'.webp');
     await expect(page.locator('html')).toHaveAttribute('data-scene',id);
@@ -156,6 +156,6 @@ test('the scene switcher loads each landscape and wraps in both directions', asy
   await page.getByRole('button',{name:'Pause animations'}).click();
   await expect(page.locator('.panorama')).toHaveCSS('animation-play-state','paused');
   await page.getByRole('button',{name:'Previous scene'}).click();
-  await expect(current).toHaveAttribute('src','/atlantic.webp');
+  await expect(current).toHaveAttribute('src','/vinyl.webp');
   await expect(page.locator('.hero-actions')).toHaveCSS('opacity','1');
 });
