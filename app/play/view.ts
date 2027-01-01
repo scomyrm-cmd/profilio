@@ -1,3 +1,4 @@
+import { createRider } from './rider';
 import * as T from 'three';
 import { buildCity, horizon, lettering, makeCar } from './models';
 import { dist, finds, nearby, paints } from './world';
@@ -10,6 +11,7 @@ function dispose(root: T.Object3D) {
       if (o instanceof T.Mesh) o.geometry.dispose();
       for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
         m.map?.dispose();
+        m.userData.grain?.dispose();
         m.dispose();
       }
     }
@@ -27,14 +29,41 @@ export function createView(canvas: HTMLCanvasElement, g: Drive) {
     alpha: false,
     powerPreference: 'high-performance',
   });
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = T.PCFSoftShadowMap;
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(59, 1, 0.14, 1200);
   const sky = horizon(scene),
-    wheel = buildCity(scene);
+    { wheel, rotors } = buildCity(scene);
   const still = software || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let style = g.save.car,
-    car = makeCar(style, paints[g.save.paint]);
-  scene.add(car.root);
+  const car = makeCar(0, paints[g.save.paint]),
+    rider = createRider();
+  scene.add(car.root, rider.root);
+  const marks = new T.InstancedMesh(
+    new T.PlaneGeometry(),
+    new T.MeshBasicMaterial({ color: 0x0c101d, transparent: true, opacity: 0.6, depthWrite: false }),
+    300,
+  );
+  marks.frustumCulled = false;
+  scene.add(marks);
+  const smokeTexture = document.createElement('canvas');
+  smokeTexture.width = smokeTexture.height = 64;
+  const ctx = smokeTexture.getContext('2d')!;
+  const grad = ctx.createRadialGradient(32, 32, 1, 32, 32, 31);
+  grad.addColorStop(0, '#f5f8ff');
+  grad.addColorStop(1, '#f5f8ff00');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 64, 64);
+  const tex = new T.CanvasTexture(smokeTexture);
+  const smoke = Array.from({ length: 44 }, () => {
+    const puff = new T.Sprite(new T.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
+    scene.add(puff);
+    return puff;
+  });
+  const headlamps = new T.SpotLight(0xfff2cc, 225, 34, 0.56, 0.65, 1.5);
+  headlamps.position.set(0, 1.05, -2.32);
+  headlamps.target.position.set(0, -0.24, -10);
+  car.root.add(headlamps, headlamps.target);
   const sectors = scene.children.filter(
     (o): o is T.InstancedMesh => o instanceof T.InstancedMesh && o.boundingSphere !== null,
   );
@@ -101,13 +130,15 @@ export function createView(canvas: HTMLCanvasElement, g: Drive) {
     scene.add(mesh);
     return mesh;
   });
-  let heading = 0,
+  let orbit = 0,
+    heading = 0,
     clock = 0,
     w = 0,
     h = 0,
     quality = 1,
     elapsed = 0,
     frames = 0;
+  let hq = g.save.hq;
   let lastPose = '';
 
   function render(dt: number, preview: boolean, high: boolean, running: boolean) {
@@ -115,10 +146,17 @@ export function createView(canvas: HTMLCanvasElement, g: Drive) {
       g.x,
       g.z,
       g.heading,
+      g.orbit,
       g.target,
       g.save.night,
       g.save.paint,
-      g.save.car,
+      g.save.hq,
+      g.mode,
+      g.y,
+      g.air,
+      g.kick,
+      g.carPin,
+      g.braking,
       preview,
       high,
       canvas.clientWidth,
@@ -139,50 +177,106 @@ export function createView(canvas: HTMLCanvasElement, g: Drive) {
         frames = elapsed = 0;
       }
     }
-    if (w !== canvas.clientWidth || h !== canvas.clientHeight) {
+    if (w !== canvas.clientWidth || h !== canvas.clientHeight || hq !== g.save.hq) {
+      hq = g.save.hq;
       w = canvas.clientWidth || 1;
       h = canvas.clientHeight || 1;
       renderer.setPixelRatio(
-        Math.min(devicePixelRatio, 1.6, Math.sqrt((software ? 520000 : 1550000) / (w * h))) * quality,
+        Math.min(
+          devicePixelRatio,
+          hq ? 1.85 : 1.12,
+          Math.sqrt((software ? 520000 : hq ? 2350000 : 920000) / (w * h)),
+        ) * quality,
       );
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
     }
-    if (style !== g.save.car) {
-      scene.remove(car.root);
-      dispose(car.root);
-      style = g.save.car;
-      car = makeCar(style, paints[g.save.paint]);
-      scene.add(car.root);
+    const vehicle = g.driving ? g : g.parked;
+    const lift = g.driving ? g.y : 0;
+    rider.animate(g, preview, clock);
+    headlamps.visible = g.driving && g.save.night;
+    let streakCount = 0,
+      smokeCount = 0;
+    for (let i = g.tracks.length - 1; i >= 0; i--) {
+      const p = g.tracks[i],
+        age = g.clock - p.clock;
+      if (age > 16) break;
+      for (const side of [-1, 1]) {
+        const x = p.x + side * 0.96 * Math.cos(p.heading) - 1.48 * Math.sin(p.heading);
+        const z = p.z + side * 0.96 * Math.sin(p.heading) + 1.48 * Math.cos(p.heading);
+        if (age < 0.98 && smokeCount < smoke.length && g.save.hq) {
+          const puff = smoke[smokeCount++];
+          puff.visible = true;
+          puff.position.set(x + 0.35 * age * side, 0.28 + age * 1.07, z + 0.31 * age);
+          puff.scale.setScalar(1.04 + age * 2.6);
+          puff.material.opacity = 0.38 * (1 - age);
+        }
+        const last = g.tracks[i + 1];
+        if (!last || last.clock - p.clock > 0.09) continue;
+        const dx = last.x + side * 0.96 * Math.cos(last.heading) - 1.48 * Math.sin(last.heading) - x;
+        const dz = last.z + side * 0.96 * Math.sin(last.heading) + 1.48 * Math.cos(last.heading) - z;
+        if (Math.hypot(dx, dz) > 4) continue;
+        spark.position.set(x + dx * 0.5, 0.107, z + dz * 0.5);
+        spark.rotation.set(-Math.PI / 2, Math.atan2(dx, dz), 0, 'YXZ');
+        spark.scale.set(0.36, Math.hypot(dx, dz) + 0.035, 1);
+        spark.updateMatrix();
+        marks.setMatrixAt(streakCount++, spark.matrix);
+      }
     }
+    marks.count = streakCount;
+    marks.instanceMatrix.needsUpdate = true;
+    for (let i = smokeCount; i < smoke.length; i++) smoke[i].visible = false;
     car.body.color.set(paints[g.save.paint]);
-    car.red.color.setHex(g.boosting ? 0xff8779 : 0xff1744);
-    car.root.position.set(g.x, g.y + 0.12, g.z);
-    car.root.rotation.set(g.pitch, -g.heading, 0, 'YXZ');
-    car.chassis.rotation.z = -g.steer * Math.min(1, g.speed / 28) * 0.061;
+    car.red.color.setHex(g.braking ? 0xff8a65 : 0xf41037);
+    car.root.position.set(vehicle.x, lift + 0.074, vehicle.z);
+    car.root.rotation.set(g.driving ? g.pitch : 0, -vehicle.heading, 0, 'YXZ');
+    car.chassis.rotation.z = g.driving ? -g.steer * Math.min(1, g.speed / 28) * 0.061 : 0;
     for (const t of car.tires) {
       t.rotation.order = 'YXZ';
-      t.rotation.x = -g.travel / 0.4;
-      t.rotation.y = t.position.z < 0 ? -g.steer * 0.44 : 0;
+      t.rotation.x = g.driving ? -g.travel / 0.4 : 0;
+      t.rotation.y = g.driving && t.position.z < 0 ? -g.steer * 0.44 : 0;
     }
-    shadow.position.set(g.x, 0.207, g.z);
-    shadow.rotation.set(-Math.PI / 2, -g.heading, 0, 'YXZ');
-    shadow.material.opacity = 0.62 / (1 + g.y * 0.3);
+    shadow.position.set(vehicle.x, 0.138, vehicle.z);
+    shadow.rotation.set(-Math.PI / 2, -vehicle.heading, 0, 'YXZ');
+    shadow.material.opacity = 0.55 / (1 + lift * 0.3);
     g.traffic.forEach((t, i) => {
       const model = traffic[i];
       model.visible = dist(g, t) < 165;
       model.position.set(t.x, 0.1, t.z);
       model.rotation.y = -t.heading;
     });
+    for (const rotor of rotors) {
+      rotor.rotation.z += dt * 0.38;
+      rotor.visible = dist(g, rotor.position) < (software ? 183 : hq ? 350 : 236);
+    }
     wheel.rotation.z = still ? 0 : clock * 0.18;
     const portrait = camera.aspect < 0.87;
     const wide = clamp(camera.aspect, 0.44, 2.4);
     const goal = g.destination;
     // Chase cam shortens its boom against solid walls rather than clipping through them.
-    heading += diff(g.heading, heading) * (still ? 1 : 1 - Math.exp(-dt * 10));
+    heading +=
+      diff(g.heading - (g.sliding ? clamp(g.slip, -0.9, 0.9) * 0.57 : 0), heading) *
+      (still ? 1 : 1 - Math.exp(-dt * 10));
     if (g.speed < 0.2 || Math.abs(diff(g.heading, heading)) > 1.6) heading = g.heading;
-    let yaw = preview ? g.heading + 0.47 + (still ? 0 : Math.sin(clock * 0.29) * 0.16) : heading;
-    let range = preview ? (portrait ? 10.55 : 9.7) : high ? 14 : portrait ? 10.6 : 9.05;
+    orbit += diff(g.orbit, orbit) * (still ? 1 : 1 - Math.exp(-dt * 15));
+    const yaw = preview
+      ? g.heading + (portrait ? 0.34 : 0.47) + (still ? 0 : Math.sin(clock * 0.29) * (portrait ? 0.07 : 0.12))
+      : heading + orbit + (g.onBoard ? 0.115 : 0);
+    let range = preview
+      ? portrait
+        ? 10.55
+        : 8.6
+      : !g.driving
+        ? high
+          ? 8
+          : portrait
+            ? 5.35
+            : 4.36
+        : high
+          ? 14
+          : portrait
+            ? 10.6
+            : 9.05;
     const dx = -Math.sin(yaw),
       dz = Math.cos(yaw);
     for (const b of nearby(g)) {
@@ -193,13 +287,13 @@ export function createView(canvas: HTMLCanvasElement, g: Drive) {
           break;
         }
     }
-    const height = preview ? 2.48 : high ? 10.2 : 4.15;
+    const height = preview ? (portrait ? 1.85 : 2.24) : !g.driving ? (high ? 6.4 : 2.32) : high ? 10.2 : 3.85;
     camera.position.set(g.x + dx * range, height + g.y * 0.73, g.z + dz * range);
-    const shift = preview && !portrait ? -1.08 * wide : 0;
-    const lead = preview ? 0.03 : range < 4 ? 1.6 : 4.8;
+    const shift = preview ? (portrait ? -0.36 : -1.08 * wide) : 0;
+    const lead = preview ? 0.03 : !g.driving ? 1.07 : range < 4 ? 1.6 : 4.8;
     camera.lookAt(
       g.x - dx * lead + dz * shift,
-      g.y * 0.62 + (preview ? (portrait ? 2.15 : 1.24) : 0.78),
+      g.y * 0.62 + (preview ? (portrait ? 1.7 : 1.22) : g.driving ? 0.78 : 1.02),
       g.z - dz * lead - dx * shift,
     );
     camera.fov =
@@ -207,7 +301,7 @@ export function createView(canvas: HTMLCanvasElement, g: Drive) {
       (portrait ? (1 - wide) * 11 : 0) +
       (g.boosting && !still ? 6 : 0);
     camera.updateProjectionMatrix();
-    sky(camera.position, g.save.night, clock);
+    sky(camera.position, g.save.night, clock, g.save.hq && !software);
     rewards.forEach(({ token, ring, beam }, i) => {
       token.visible = !g.race && !g.save.found.includes(i) && (g.target === i || dist(g, finds[i]) < 77);
       if (!token.visible) return;
@@ -240,7 +334,7 @@ export function createView(canvas: HTMLCanvasElement, g: Drive) {
     }
     for (let i = 0; i < streaks.length; i++) {
       const s = streaks[i],
-        active = g.boosting || g.sliding;
+        active = g.boosting;
       if (!active || still) {
         s.visible = false;
         continue;
@@ -262,7 +356,7 @@ export function createView(canvas: HTMLCanvasElement, g: Drive) {
     }
     for (const mesh of sectors) {
       const b = mesh.boundingSphere!;
-      mesh.visible = camera.position.distanceTo(b.center) - b.radius < (software ? 145 : 295);
+      mesh.visible = camera.position.distanceTo(b.center) - b.radius < (software ? 170 : hq ? 355 : 225);
     }
     renderer.render(scene, camera);
   }
@@ -270,6 +364,9 @@ export function createView(canvas: HTMLCanvasElement, g: Drive) {
     render,
     software,
     dispose: () => {
+      scene.traverse((o) => {
+        if (o instanceof T.DirectionalLight) o.dispose();
+      });
       dispose(scene);
       renderer.dispose();
     },

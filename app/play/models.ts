@@ -1,3 +1,5 @@
+import { buildCoast } from './scenery';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import * as T from 'three';
 import { buildings, grid, island, pads, ramps, roads, seeded, trees } from './world';
 
@@ -18,7 +20,7 @@ leaf.setAttribute(
 );
 leaf.computeVertexNormals();
 // Pack static objects into instanced draw calls. No per-window React or scene graph nodes.
-class Batch {
+export class Batch {
   shapes = {
     flat: new T.PlaneGeometry(),
     box: new T.BoxGeometry(),
@@ -76,6 +78,8 @@ class Batch {
         mesh.setMatrixAt(i, m);
         mesh.setColorAt(i, color.setHex(c));
       });
+      mesh.castShadow = shape !== 'flat' && shape !== 'disc' && mat !== this.lit;
+      mesh.receiveShadow = mat === this.material;
       mesh.computeBoundingSphere();
       scene.add(mesh);
     }
@@ -122,6 +126,7 @@ export function buildCity(scene: T.Scene) {
     sign.rotation.y = ry;
     scene.add(sign);
   };
+  const rotors = buildCoast(scene, b, panel);
   // Quays, sand, breakwater and the eastern causeway
   box(0, -2.5, 0, 700, 5, 700, 0xda9965);
   box(island.x, -2.5, 0, island.w, 5, island.d, 0x999abd);
@@ -139,7 +144,8 @@ export function buildCity(scene: T.Scene) {
       box(x, 13, 0, 1.1, 0.12, 17, 0x9fffee, true);
     }
     for (let t = -330; t <= 330; t += 20) {
-      if (s === -1 || Math.abs(t) > 11) box(s * 349, 0.25, t, 1, 0.6, 19.5, 0xf6d4ad);
+      if (s === -1 ? Math.abs(Math.abs(t) - 200) > 14 : Math.abs(t) > 11)
+        box(s * 349, 0.25, t, 1, 0.6, 19.5, 0xf6d4ad);
       box(t, 0.25, s * 349, 19.5, 0.6, 1, 0xf6d4ad);
     }
   }
@@ -158,7 +164,7 @@ export function buildCity(scene: T.Scene) {
   }
   for (const r of roads) {
     box(r.x, 0.032, r.z, r.w, 0.025, r.d, 0x384359);
-    avenue(r.x, r.z, Math.max(r.w, r.d), r.d > r.w);
+    if (r.x !== -1270) avenue(r.x, r.z, Math.max(r.w, r.d), r.d > r.w);
   }
   // Remove overlapping lane lines at intersections; paint crossing stripes.
   for (const x of grid)
@@ -286,6 +292,62 @@ export function buildCity(scene: T.Scene) {
       b.add('rock', x, h - 0.2, z, 1.2, 1, 1.2, 0x603f36);
     }
   }
+  // Light signals, gutters, sidewalk joints and raised road reflectors.
+  for (const x of grid)
+    for (const z of grid) {
+      for (const s of [-1, 1]) {
+        const tx = x + s * 9.6,
+          tz = z - s * 9.6;
+        b.add('pole', tx, 2.48, tz, 0.18, 5, 0.18, ink);
+        box(tx, 4.87, tz, 0.61, 1.61, 0.53, ink);
+        for (let n = 0; n < 3; n++) {
+          b.add(
+            'orb',
+            tx,
+            5.36 - 0.49 * n,
+            tz + 0.27,
+            0.34,
+            0.34,
+            0.15,
+            n === 2 ? 0x46f5c4 : 0x253445,
+            0,
+            0,
+            0,
+            n === 2,
+          );
+          b.add(
+            'orb',
+            tx,
+            5.36 - 0.49 * n,
+            tz - 0.27,
+            0.34,
+            0.34,
+            0.15,
+            n === 2 ? 0x46f5c4 : 0x253445,
+            0,
+            0,
+            0,
+            n === 2,
+          );
+        }
+        if (Math.abs(x) < 280 && Math.abs(z) < 280) {
+          for (let i = 14; i < 88; i += 8) {
+            box(x + s * 7.46, 0.087, z + i, 0.12, 0.042, 0.24, 0xeaf1ed, true);
+            box(x + i, 0.087, z + s * 7.46, 0.24, 0.042, 0.12, 0xeaf1ed, true);
+            box(x + s * 10.84, 0.041, z + i, 5.28, 0.013, 0.042, 0x716d83);
+            box(x + i, 0.041, z + s * 10.84, 0.042, 0.013, 5.28, 0x716d83);
+          }
+          box(x + s * 8.17, 0.117, z + 50, 0.31, 0.14, 82, 0xcdc7c4);
+          if (x === 100 && z === 200 && s === -1) {
+            for (const a of [-1, 1]) box(150 + a * 24, 0.117, 191.83, 34, 0.14, 0.31, 0xcdc7c4);
+          } else box(x + 50, 0.117, z + s * 8.17, 82, 0.14, 0.31, 0xcdc7c4);
+          for (let k = 0; k < 8; k++) {
+            box(x + s * 7.64, 0.067, z + 14 + k * 0.135, 0.5, 0.01, 0.073, ink);
+            box(x + 14 + k * 0.135, 0.067, z + s * 7.64, 0.073, 0.01, 0.5, ink);
+          }
+        }
+      }
+    }
   // Lamps and roadside light pools along the main avenues
   for (const v of [-300, 0, 300])
     for (let i = -278; i <= 280; i += 50) {
@@ -341,9 +403,38 @@ export function buildCity(scene: T.Scene) {
     box(x, 6.9, 110, 17, 3.1, 0.55, ink);
     panel(x === 150 ? 'KICKFLIP' : 'BIG AIR', x, 6.9, 110.31, 16.8, 3, 0, true);
     for (let n = 0; n < 5; n++) {
-      box(x - 28, 1 + n * 0.46, 126 + n * 2.3, 15, 2 + n * 0.92, 2.3, 0x485173);
-      box(x - 28, 2.1 + n * 0.92, 126 + n * 2.3, 15, 0.2, 2.4, n % 2 ? 0x78eafa : 0xff89a5, true);
+      box(x - (x === 250 ? 37 : 28), 1 + n * 0.46, 126 + n * 2.3, 15, 2 + n * 0.92, 2.3, 0x485173);
+      box(
+        x - (x === 250 ? 37 : 28),
+        2.1 + n * 0.92,
+        126 + n * 2.3,
+        15,
+        0.2,
+        2.4,
+        n % 2 ? 0x78eafa : 0xff89a5,
+        true,
+      );
     }
+  }
+  // Spectators at both bleachers, with caps, bright jackets and sneakers.
+  for (const center of [122, 213]) {
+    const crowd = seeded(center);
+    for (let j = 0; j < 5; j++)
+      for (let i = -6; i <= 6; i++) {
+        if (crowd() < 0.42) continue;
+        const x = center + i,
+          z = 126 + j * 2.3,
+          y = 2.2 + j * 0.92;
+        const shirt = [0xef6658, 0x1857ac, 0xfcc854, 0x2dc6ba, 0xefe8da][Math.floor(crowd() * 5)];
+        b.add('orb', x, y + 0.72, z, 0.34, 0.36, 0.35, 0xb37958);
+        b.add('orb', x, y + 0.84, z, 0.38, 0.18, 0.4, ink);
+        box(x, y + 0.3, z, 0.48, 0.58, 0.36, shirt);
+        for (const side of [-1, 1]) {
+          box(x + side * 0.142, y + 0.07, z + 0.25, 0.19, 0.18, 0.58, ink);
+          box(x + side * 0.142, y - 0.19, z + 0.45, 0.18, 0.56, 0.19, ink);
+          box(x + side * 0.142, y - 0.4, z + 0.5, 0.19, 0.11, 0.28, 0xe5eaf1);
+        }
+      }
   }
   // Red dunes and hand-built landmarks
   for (let i = 0; i < 46; i++) {
@@ -386,6 +477,34 @@ export function buildCity(scene: T.Scene) {
     box(x, 3.1, z, 0.18, 4.7, 0.18, ink);
     box(x + 0.86, 5, z, 1.7, 1, 0.1, i % 2 ? 0xff715e : 0x90f6ff, true);
   }
+  // Tile a fine aggregate texture in world space so adjacent pieces join seamlessly.
+  const pixels = new Uint8Array(128 * 128);
+  for (let i = 0; i < pixels.length; i++) pixels[i] = Math.floor(255 * random());
+  const grain = new T.DataTexture(pixels, 128, 128, T.RedFormat);
+  grain.wrapS = grain.wrapT = T.RepeatWrapping;
+  grain.minFilter = T.LinearMipMapLinearFilter;
+  grain.magFilter = T.LinearFilter;
+  grain.generateMipmaps = true;
+  grain.needsUpdate = true;
+  b.material.userData.grain = grain;
+  b.material.onBeforeCompile = (shader) => {
+    shader.uniforms.grain = { value: grain };
+    shader.vertexShader =
+      'varying vec3 worldPos;\n' +
+      shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\n worldPos=(instanceMatrix*vec4(position,1.)).xyz;',
+      );
+    shader.fragmentShader =
+      'varying vec3 worldPos;uniform sampler2D grain;\n' +
+      shader.fragmentShader.replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+    if(worldPos.y<0.2){float gravel=texture2D(grain,worldPos.xz*.26).r;
+    float patches=texture2D(grain,worldPos.xz*.0075).r;
+    diffuseColor.rgb*=.79+.29*gravel+.12*patches;}`,
+      );
+  };
   b.attach(scene);
   const wheel = new T.Group();
   const rim = new T.MeshBasicMaterial({ color: 0xff9cba });
@@ -404,24 +523,45 @@ export function buildCity(scene: T.Scene) {
   }
   wheel.position.set(250, 21, 322);
   scene.add(wheel);
-  return wheel;
+  return { wheel, rotors };
 }
 
 export function makeCar(style: number, paint: string, simple = false) {
   const root = new T.Group(),
     chassis = new T.Group();
   root.add(chassis);
-  const body = new T.MeshLambertMaterial({ color: paint, flatShading: true });
+  const body = new T.MeshPhongMaterial({ color: paint, specular: 0x97cfff, shininess: 56 });
   const dark = new T.MeshLambertMaterial({ color: 0x121930 });
-  const glass = new T.MeshBasicMaterial({ color: 0x142949 });
+  const glass = new T.MeshPhongMaterial({ color: 0x142949, specular: 0x6da2d6, shininess: 26 });
+  // Soft sky reflection along grazing angles of the clear coat and the glass.
+  if (!simple)
+    for (const mat of [glass, body]) {
+      mat.onBeforeCompile = (shader) => {
+        shader.fragmentShader = shader.fragmentShader.replace(
+          '#include <opaque_fragment>',
+          `
+        vec3 refl=reflect(-normalize(vViewPosition),normal);
+        float sheen=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),2.);
+        vec3 skyTint=mix(vec3(.08,.15,.26),vec3(.72,.85,1.),smoothstep(.0,.43,refl.y));
+        outgoingLight+=skyTint*(.012+.33*sheen);
+        #include <opaque_fragment>`,
+        );
+      };
+    }
   const red = new T.MeshBasicMaterial({ color: 0xff274a });
   const white = new T.MeshBasicMaterial({ color: 0xfff9d1 });
   const ice = new T.MeshBasicMaterial({ color: 0x82eeff });
   const silver = new T.MeshLambertMaterial({ color: 0xb6cbe2 });
   const cube = new T.BoxGeometry();
   function part(material: T.Material, x: number, y: number, z: number, w: number, h: number, d: number) {
-    const obj = new T.Mesh(cube, material);
-    obj.scale.set(w, h, d);
+    const curve = !simple && Math.min(w, h, d) > 0.095;
+    const obj = new T.Mesh(
+      curve ? new RoundedBoxGeometry(w, h, d, 2, Math.min(0.138, h * 0.25)) : cube,
+      material,
+    );
+    if (!curve) obj.scale.set(w, h, d);
+    obj.castShadow = true;
+    obj.receiveShadow = true;
     obj.position.set(x, y, z);
     chassis.add(obj);
     return obj;
@@ -484,7 +624,20 @@ export function makeCar(style: number, paint: string, simple = false) {
     part(white, s * 0.707, base + 0.02, 2.326, 0.41, 0.023, 0.012);
     part(red, s * 0.83, base - 0.096, 2.3, 0.23, 0.048, 0.06);
     part(dark, s * 0.78, base - 0.335, 2.331, 0.32, 0.166, 0.15);
-    part(silver, s * 0.78, base - 0.343, 2.417, 0.225, 0.111, 0.04);
+    for (const offset of [-0.076, 0.076]) {
+      const tip = new T.Mesh(new T.TorusGeometry(0.062, 0.012, 6, 16), silver);
+      tip.position.set(s * 0.78 + offset, base - 0.345, 2.414);
+      chassis.add(tip);
+    }
+    part(dark, s * 1.086, base - 0.17, 0.03, 0.076, 0.16, 2.15);
+    part(silver, s * 1.04, base + 0.21, 0.56, 0.035, 0.052, 0.29);
+    part(red, s * 0.81, base + 0.735, 2.149, 0.25, 0.05, 0.03);
+    for (const axle of [-1.49, 1.48]) {
+      const arch = new T.Mesh(new T.TorusGeometry(0.464, 0.043, 7, 22, Math.PI), body);
+      arch.rotation.y = Math.PI / 2;
+      arch.position.set(s * 1.09, 0.425, axle);
+      chassis.add(arch);
+    }
     if (!suv) part(dark, s * 0.76, base + 0.51, 1.94, 0.083, rs ? 0.64 : 0.4, 0.31);
     if (suv) part(dark, s * 0.73, roof + 0.12, 0.32, 0.08, 0.15, 3.1);
     for (const z of [-1.49, 1.48]) {
@@ -496,14 +649,14 @@ export function makeCar(style: number, paint: string, simple = false) {
         [rad * 0.68, silver, 0.362],
         [rad * 0.54, dark, 0.378],
       ] as const) {
-        const item = new T.Mesh(new T.CylinderGeometry(r, r, t, 14), mat);
+        const item = new T.Mesh(new T.CylinderGeometry(r, r, t, 28), mat);
         item.rotation.z = Math.PI / 2;
         wheel.add(item);
       }
-      for (let i = 0; i < 3; i++) {
+      for (let i = 0; i < 5; i++) {
         const spoke = new T.Mesh(cube, sport ? ice : silver);
-        spoke.scale.set(0.386, rad, 0.048);
-        spoke.rotation.x = (i * Math.PI) / 3;
+        spoke.scale.set(0.386, rad, 0.032);
+        spoke.rotation.x = (i * Math.PI) / 5;
         wheel.add(spoke);
       }
       root.add(wheel);
@@ -515,6 +668,9 @@ export function makeCar(style: number, paint: string, simple = false) {
       part(body, side * (width / 2 + 0.046), base + (rs ? 0.87 : 0.73), 1.95, 0.06, 0.19, 0.48);
   }
   part(dark, 0, base - 0.33, -2.24, width + 0.18, 0.12, 0.33);
+  part(red, 0, base + 0.119, 2.298, width - 0.37, 0.027, 0.015);
+  part(dark, 0, base - 0.381, 2.28, 1.45, 0.136, 0.21);
+  for (let i = -2; i <= 2; i++) part(dark, i * 0.22, base - 0.416, 2.363, 0.036, 0.19, 0.16);
   const plate = new T.Mesh(new T.PlaneGeometry(0.72, 0.23), lettering('SCOMY', '#edf6ff', '#10253d'));
   plate.position.set(0, base - 0.02, 2.32);
   chassis.add(plate);
@@ -527,11 +683,14 @@ export function horizon(scene: T.Scene) {
     new T.ShaderMaterial({
       side: T.BackSide,
       depthWrite: false,
-      uniforms: { night: { value: 0 } },
+      uniforms: { night: { value: 0 }, time: { value: 0 } },
       vertexShader:
         'varying vec3 ray;void main(){ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
       fragmentShader: `
-  varying vec3 ray;uniform float night;
+  varying vec3 ray;uniform float night;uniform float time;
+  float hash(vec2 p){vec3 p3=fract(vec3(p.xyx)*vec3(.1031,.103,.0973)); p3+=dot(p3,p3.yzx+33.33); return fract((p3.x+p3.y)*p3.z);}
+  float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+    return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);}
   void main(){
     vec3 v=normalize(ray);
     float y=max(0.,v.y);
@@ -541,6 +700,9 @@ export function horizon(scene: T.Scene) {
     float d=length(v-normalize(vec3(-.066,.175,-1.)));
     vec3 col=mix(dusk,dark,night);
     col+=.32*exp(-d*6.)*mix(vec3(1.,.57,.22),vec3(.12,.55,1.),night);
+    vec2 uv=v.xz*2.8/max(.1,y)+vec2(time*.027,0.);
+    float cover=.54*noise(uv)+.28*noise(uv*2.1)+.13*noise(uv*4.21)+.05*noise(uv*8.);
+    col=mix(col,mix(vec3(1.,.86,.81),vec3(.33,.36,.59),night),smoothstep(.47,.74,cover)*smoothstep(.06,.26,y)*.68);
     float r=mix(.097,.061,night);
     col=mix(col,mix(vec3(1.,.95,.72),vec3(.82,.94,1.),night),1.-smoothstep(r-.001,r+.001,d));
     vec2 p=v.xz/max(.01,y+.16)*260.;
@@ -562,7 +724,24 @@ export function horizon(scene: T.Scene) {
     mountains.add(peak);
   }
   scene.add(mountains);
-  const water = new T.Mesh(new T.PlaneGeometry(2500, 2500), new T.MeshLambertMaterial({ color: 0x2c9ed3 }));
+  const water = new T.Mesh(
+    new T.PlaneGeometry(5500, 5500),
+    new T.ShaderMaterial({
+      uniforms: sky.material.uniforms,
+      vertexShader:
+        'varying vec3 p;void main(){p=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}',
+      fragmentShader: `varying vec3 p;uniform float time;uniform float night;
+    void main(){
+      vec3 ray=normalize(p-cameraPosition);
+      float swell=sin(p.z*2.8+sin(p.x*.95+time)+time*1.62);
+      float ripples=sin(p.z*6.3+sin(p.x*1.41-time)+time*2.8);
+      float glow=pow(max(0.,dot(normalize(vec3(-.066,.175,-1.)),reflect(ray,normalize(vec3(.034*ripples,1.,swell*.11+ripples*.12))))),45.);
+      vec3 sea=mix(vec3(.09,.53,.76),vec3(.035,.16,.33),night);
+      sea+=vec3(.05,.08,.08)*swell+.065*ripples+vec3(1.,.81,.56)*glow;
+      gl_FragColor=vec4(mix(sea,mix(vec3(.93,.67,.68),vec3(.20,.24,.47),night),smoothstep(30.,340.,distance(cameraPosition,p))),1.);
+    }`,
+    }),
+  );
   water.rotation.x = -Math.PI / 2;
   water.position.y = -0.9;
   scene.add(water);
@@ -578,10 +757,19 @@ export function horizon(scene: T.Scene) {
   const hemi = new T.HemisphereLight(0xfff6ff, 0x908cc9, 1.96),
     sun = new T.DirectionalLight(0xffe3cc, 2.05);
   sun.position.set(-50, 75, 30);
-  scene.add(hemi, sun);
+  sun.shadow.mapSize.set(1024, 1024);
+  Object.assign(sun.shadow.camera, { left: -48, right: 48, top: 48, bottom: -48, near: 0.5, far: 235 });
+  sun.shadow.camera.updateProjectionMatrix();
+  sun.shadow.bias = -0.00022;
+  sun.shadow.normalBias = 0.047;
+  scene.add(hemi, sun, sun.target);
   const fog = new T.Fog(0xffbca2, 40, 310);
   scene.fog = fog;
-  return (pos: T.Vector3, night: boolean, t: number) => {
+  return (pos: T.Vector3, night: boolean, t: number, hq: boolean) => {
+    sun.castShadow = hq;
+    sun.position.set(pos.x - 48, 75, pos.z - 39);
+    sun.target.position.set(pos.x, 0, pos.z);
+    sky.material.uniforms.time.value = t;
     sky.position.copy(pos);
     mountains.position.set(pos.x, 0, pos.z);
     sky.material.uniforms.night.value = +night;

@@ -1,6 +1,10 @@
 'use client';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
+  Footprints,
+  Timer,
+  Orbit,
+  Settings2,
   ArrowLeft,
   ArrowRight,
   ArrowUp,
@@ -34,7 +38,7 @@ import {
   Waves,
 } from 'lucide-react';
 import { Drive, idle, initialSave, parseSave, saveKey, time, type Controls } from './drive';
-import { finds, cars, paints, courses, dist, district } from './world';
+import { finds, setups, spots, paints, courses, dist, district } from './world';
 import { drawMap, streetMap } from './map';
 import { Motor } from './audio';
 
@@ -103,6 +107,7 @@ export default function Bay() {
   const [overhead, setOverhead] = useState(false);
   const flatMode = useRef(false),
     auto = useRef(true);
+  const look = useRef<{ id: number; x: number } | null>(null);
   const back = useRef<Screen>('intro');
 
   const panel = useRef<HTMLDivElement>(null);
@@ -110,6 +115,8 @@ export default function Bay() {
   function release() {
     buttons.current = idle();
     pointers.current.clear();
+    look.current = null;
+    g.orbit = 0;
   }
   function go(s: Screen) {
     release();
@@ -121,6 +128,14 @@ export default function Bay() {
   function drive() {
     motor.wake(g.save.sound);
     go('drive');
+  }
+  function travel(i: number) {
+    g.travelTo(i);
+    drive();
+  }
+  function jam() {
+    g.startSession();
+    drive();
   }
   function changeView() {
     auto.current = false;
@@ -218,11 +233,21 @@ export default function Bay() {
       const control = keys[e.code];
       if (control) {
         e.preventDefault();
+        if (control === 'drift' && !e.repeat) g.queueJump();
         buttons.current[control] = true;
         return;
       }
       if (e.repeat) return;
       switch (e.code) {
+        case 'KeyE':
+          g.interact();
+          break;
+        case 'KeyB':
+          g.board();
+          break;
+        case 'KeyJ':
+          if (!g.race) g.startSession();
+          break;
         case 'KeyV':
           changeView();
           break;
@@ -242,7 +267,7 @@ export default function Bay() {
           toggleSky();
           break;
         case 'KeyH':
-          motor.effect('horn');
+          if (g.driving) motor.effect('horn');
           break;
       }
     }
@@ -285,7 +310,13 @@ export default function Bay() {
       if (tick) {
         hud = 0;
         if (playing) refresh();
-        motor.run(g.speed, g.boosting, playing);
+        motor.run(
+          g.speed,
+          g.boosting,
+          playing && g.driving,
+          g.sliding ? Math.abs(g.slip) : 0,
+          playing && g.onBoard && !g.jumpStart,
+        );
         if (radar.current) drawMap(radar.current, map, g, 'radar');
         if (atlas.current) drawMap(atlas.current, map, g, 'atlas');
       }
@@ -304,7 +335,12 @@ export default function Bay() {
           }
         }
         try {
-          view.render(dt, s === 'intro' || s === 'garage', raised.current, playing);
+          view.render(
+            dt,
+            s === 'intro' || (s === 'garage' && back.current === 'intro'),
+            raised.current,
+            playing,
+          );
         } catch {
           fallback();
         }
@@ -382,6 +418,7 @@ export default function Bay() {
           e.preventDefault();
           e.currentTarget.setPointerCapture(e.pointerId);
           pointers.current.set(e.pointerId, key);
+          if (key === 'drift') g.queueJump();
           buttons.current[key] = true;
         }}
         onLostPointerCapture={(e) => lift(e.pointerId)}
@@ -421,6 +458,36 @@ export default function Bay() {
   );
   const openMenu = (
     <div className="bb-links">
+      {intro ? (
+        <>
+          <button
+            onClick={() => {
+              g.interact();
+              drive();
+            }}
+          >
+            <Footprints />
+            On foot
+          </button>
+          <button onClick={() => travel(0)}>
+            <Orbit />
+            Skate park
+          </button>
+        </>
+      ) : (
+        !g.race && (
+          <>
+            <button onClick={() => travel(0)}>
+              <Orbit />
+              Skate park
+            </button>
+            <button onClick={jam}>
+              <Timer />
+              Skate jam
+            </button>
+          </>
+        )
+      )}
       <button onClick={() => open('map')}>
         <MapIcon />
         Map & finds
@@ -441,15 +508,8 @@ export default function Bay() {
   );
   return (
     <>
-      <canvas
-        ref={canvas}
-        className="bb-scene"
-        hidden={lite || overhead}
-        aria-label="Bouya Bay, 3D driving view"
-      />
-      {(lite || overhead) && (
-        <canvas ref={flat} className="bb-scene" aria-label="Bouya Bay, overhead driving view" />
-      )}
+      <canvas ref={canvas} className="bb-scene" hidden={lite || overhead} aria-label="Bouya Bay, 3D view" />
+      {(lite || overhead) && <canvas ref={flat} className="bb-scene" aria-label="Bouya Bay, overhead view" />}
       {!loaded ? (
         <div className="bb-load">
           <Waves /> Loading Bouya Bay…
@@ -474,7 +534,7 @@ export default function Bay() {
               <br />
               <b>Bay</b>
             </h1>
-            <p>Explore the coast. Find 12 hidden pieces of my world. Unlock all four rides.</p>
+            <p>Cruise the coast, skate the park and find 16 pieces of my world.</p>
             <button className="bb-primary" onClick={drive}>
               <Play fill="currentColor" />
               Free drive
@@ -487,7 +547,26 @@ export default function Bay() {
         </>
       ) : running ? (
         <>
-          <div className={'bb-drive' + (touch ? ' touch' : '')}>
+          <div
+            className={'bb-drive' + (touch ? ' touch' : '')}
+            onPointerDown={(e) => {
+              if (overhead || e.target !== e.currentTarget) return;
+              e.currentTarget.setPointerCapture(e.pointerId);
+              look.current = { id: e.pointerId, x: e.clientX };
+            }}
+            onPointerMove={(e) => {
+              const prev = look.current;
+              if (!prev || prev.id !== e.pointerId) return;
+              g.orbit -= (e.clientX - prev.x) * 0.009;
+              prev.x = e.clientX;
+            }}
+            onLostPointerCapture={(e) => {
+              if (e.pointerId === look.current?.id) {
+                look.current = null;
+                g.orbit = 0;
+              }
+            }}
+          >
             <div className="bb-top">
               <button className="bb-score" onClick={() => open('map')} aria-label="Open collection">
                 <span>{total}</span>
@@ -517,7 +596,7 @@ export default function Bay() {
                 <div>
                   {g.race
                     ? 'Gate ' + (g.race.next + 1) + ' / ' + courses[g.race.course].points.length
-                    : finds[g.target!].name}
+                    : g.routeName}
                   <b>{Math.round(dist(g, goal))} m</b>
                 </div>
                 {g.race && <strong>{time(g.race.elapsed)}</strong>}
@@ -532,51 +611,123 @@ export default function Bay() {
               ) : g.speed < 0.45 && ((Math.abs(g.travel) < 0.1 && !g.race) || (g.race && !g.race.started)) ? (
                 <span className="bb-tip">
                   {g.race ? 'Go through the gold gates. ' : ''}
-                  {touch ? 'Hold ↑ to drive. Steer with ‹ and ›.' : 'WASD or arrows to drive · M for map'}
+                  {g.onBoard
+                    ? touch
+                      ? 'Hold ↑ to push · Ollie on the ramp'
+                      : 'W to push · Space to ollie · Shift + Space to kickflip'
+                    : !g.driving
+                      ? touch
+                        ? 'Hold ↑ to move · Tap Skate to ride'
+                        : 'WASD to walk · Shift to run · Space to jump'
+                      : touch
+                        ? 'Hold ↑ to drive. Steer with ‹ and ›.'
+                        : 'WASD or arrows to drive · M for map'}
                 </span>
+              ) : g.grind > 0 ? (
+                <strong className="bb-tip">Grind · {Math.floor(g.grind)} m</strong>
+              ) : g.onBoard && g.stunt ? (
+                <strong className="bb-tip">
+                  {g.stunt === 'Air' ? (touch ? 'Ollie to flip' : 'Space to flip') : g.stunt}
+                </strong>
               ) : g.sliding ? (
-                <strong className="bb-tip">Drift · {Math.floor(g.slide)} m</strong>
+                <strong className="bb-tip">
+                  Drift · {Math.floor(g.slide)} m · {Math.round((Math.abs(g.slip) * 180) / Math.PI)}°
+                </strong>
               ) : null}
             </div>
             <button className="bb-radar" aria-label="Open city map" onClick={() => open('map')}>
               <canvas width="320" height="320" ref={radar} />
               <MapIcon />
             </button>
+            {!g.race && (
+              <div className="bb-actions">
+                <button
+                  onClick={(e) => {
+                    e.currentTarget.blur();
+                    g.interact();
+                    refresh();
+                  }}
+                >
+                  {!touch && <kbd>E</kbd>}
+                  {g.driving ? 'Exit car' : g.canEnter ? 'Enter car' : 'Find car'}
+                </button>
+                {!g.driving && (
+                  <button
+                    onClick={(e) => {
+                      e.currentTarget.blur();
+                      g.board();
+                      refresh();
+                    }}
+                  >
+                    {!touch && <kbd>B</kbd>}
+                    {g.onBoard ? 'Walk' : 'Skate'}
+                  </button>
+                )}
+              </div>
+            )}
             <div className="bb-speed">
               <div>
                 <em>{g.forward < -0.5 ? 'R' : ''}</em>
                 <b>{Math.round(g.speed * 3.6)}</b> km/h
               </div>
-              <div className="bb-tank">
-                <Zap fill="currentColor" />
-                <span>
-                  <i style={{ width: g.tank + '%' }} />
-                </span>
-              </div>
+              {g.onBoard ? (
+                <div className="bb-points">
+                  {g.skateTimer > 0 ? <span>{Math.ceil(g.skateTimer)}s · </span> : null}
+                  {g.skateScore} pts {g.comboTime > 0 ? '×' + g.combo : ''}
+                </div>
+              ) : !g.driving ? (
+                <span>On foot</span>
+              ) : (
+                <div className="bb-tank">
+                  <Zap fill="currentColor" />
+                  <span>
+                    <i style={{ width: g.tank + '%' }} />
+                  </span>
+                </div>
+              )}
             </div>
             {touch ? (
               <div className="bb-touch">
                 <div>
-                  {pad('drift', 'Handbrake', 'Drift')}
+                  {g.driving
+                    ? pad('drift', 'Handbrake', 'Drift')
+                    : g.onBoard
+                      ? pad('drift', 'Ollie', 'Ollie')
+                      : pad('drift', 'Jump', 'Jump')}
                   {pad('left', 'Steer left', <ChevronLeft />)}
                   {pad('right', 'Steer right', <ChevronRight />)}
                 </div>
                 <div>
-                  {pad(
-                    'boost',
-                    'Boost',
-                    <>
-                      <Zap /> Boost
-                    </>,
-                  )}
-                  {pad('brake', 'Brake and reverse', <ArrowDown />)}
-                  {pad('gas', 'Accelerate', <ArrowUp />)}
+                  {!g.driving
+                    ? pad('boost', g.onBoard ? 'Push faster' : 'Sprint', g.onBoard ? 'Push +' : 'Sprint')
+                    : pad(
+                        'boost',
+                        'Boost',
+                        <>
+                          <Zap /> Boost
+                        </>,
+                      )}
+                  {pad('brake', g.driving ? 'Brake and reverse' : 'Back', <ArrowDown />)}
+                  {pad('gas', g.driving ? 'Accelerate' : g.onBoard ? 'Push' : 'Move forward', <ArrowUp />)}
                 </div>
               </div>
             ) : (
               <div className="bb-keys">
-                <kbd>Space</kbd> Drift <kbd>Shift</kbd> Boost <kbd>M</kbd> Map <kbd>R</kbd> Recover{' '}
-                <kbd>Esc</kbd> Menu
+                <kbd>Space</kbd> {g.driving ? 'Drift' : g.onBoard ? 'Ollie' : 'Jump'} <kbd>Shift</kbd>{' '}
+                {g.driving ? 'Boost' : g.onBoard ? 'Push +' : 'Run'}
+                {g.driving && (
+                  <>
+                    {' '}
+                    <kbd>B</kbd> Skate
+                  </>
+                )}
+                {g.onBoard && (
+                  <>
+                    {' '}
+                    <kbd>J</kbd> Jam
+                  </>
+                )}{' '}
+                <kbd>M</kbd> Map <kbd>R</kbd> Recover <kbd>Esc</kbd> Menu
               </div>
             )}
           </div>
@@ -610,10 +761,20 @@ export default function Bay() {
                   <Play /> Resume
                 </button>
                 {openMenu}
+                <small>
+                  Skate jam best · {g.save.jam} pts　 Free skate best · {g.save.tricks} pts　 Runway ·{' '}
+                  {g.save.runway} km/h
+                </small>
                 <div className="bb-row">
                   <button className="bb-plain" onClick={recover}>
                     <RotateCcw />
-                    {g.race ? 'Restart trial' : 'Back to road'}
+                    {g.race
+                      ? 'Restart trial'
+                      : g.skateTimer
+                        ? 'Restart jam'
+                        : g.driving
+                          ? 'Back to road'
+                          : 'Return to car'}
                   </button>
                   {g.race && (
                     <button
@@ -629,6 +790,19 @@ export default function Bay() {
                   {sunButton}
                   {soundButton}
                 </div>
+                {!lite && !overhead && (
+                  <button
+                    className="bb-plain"
+                    aria-pressed={g.save.hq}
+                    onClick={() => {
+                      g.save.hq = !g.save.hq;
+                      g.persist();
+                    }}
+                  >
+                    <Settings2 />
+                    Graphics · {g.save.hq ? 'High' : 'Performance'}
+                  </button>
+                )}
                 {!lite && (
                   <button className="bb-plain" onClick={changeView}>
                     <Camera />
@@ -643,17 +817,25 @@ export default function Bay() {
             ) : screen === 'help' ? (
               <>
                 <p>
-                  Drive through gold tokens to collect my interests. Nearby finds show up on the radar. Pick a
-                  clue on the map for a compass bearing.
+                  Collect gold tokens in any mode. Use the map for clues and fast travel. Stop on flat ground
+                  to leave the car. A pink dot marks where you parked.
                 </p>
                 <div className="bb-list">
                   {[
-                    ['Drive & steer', 'WASD / arrows'],
+                    ['Move & steer', 'WASD / arrows'],
+                    ['Exit, enter or locate car', 'E'],
+                    ['Skate / walk', 'B'],
+                    ['Sprint or push faster', 'Shift'],
+                    ['Jump or ollie', 'Space'],
+                    ['Kickflip', 'Shift + Space'],
+                    ['Pop shove-it', 'Turn + Space'],
+                    ['60-second skate jam', 'J'],
                     ['Brake, then reverse', 'S / ↓'],
                     ['Drift while turning', 'Space'],
                     ['Boost with throttle', 'Shift'],
                     ['City map / garage', 'M / G'],
                     ['Recover / restart trial', 'R'],
+                    ['Look around in 3D', 'Drag the view'],
                     ['High camera / overhead', 'C / V'],
                     ['Night / horn', 'N / H'],
                     ['Pause', 'Esc / P'],
@@ -665,25 +847,29 @@ export default function Bay() {
                   ))}
                 </div>
                 <p>
-                  On a phone, hold ↑ and steer with your other thumb. Tap the radar for the map or pause for
-                  cars and trials. Hit cyan pads for boost and pink ramps for jumps.
+                  On a phone, hold ↑ and steer with your other thumb. Hold Push + and tap Ollie to kickflip.
+                  Ride along a rail to grind, then jump off. Chain tricks within 4.5 seconds for up to 8×
+                  points. To drift, turn at speed, tap the handbrake and countersteer as the rear slides.
                 </p>
               </>
             ) : screen === 'garage' ? (
               <>
-                <p>Collect gold tokens to unlock rides. Choose a car and paint.</p>
+                <p>
+                  Coast GT · Pick a paint and handling setup. Collect gold tokens to unlock more tuning
+                  options.
+                </p>
                 <div className="bb-cars">
-                  {cars.map((car, i) => (
+                  {setups.map((car, i) => (
                     <button
                       key={car.name}
                       disabled={found.length < car.need}
-                      aria-pressed={g.save.car === i}
+                      aria-pressed={g.save.setup === i}
                       onClick={() => {
-                        g.save.car = i;
+                        g.save.setup = i;
                         g.persist();
                       }}
                     >
-                      {found.length < car.need ? <LockKeyhole /> : g.save.car === i ? <Check /> : <Car />}
+                      {found.length < car.need ? <LockKeyhole /> : g.save.setup === i ? <Check /> : <Car />}
                       <span>
                         <b>{car.name}</b>
                         {found.length < car.need ? car.need + ' finds to unlock' : car.desc}
@@ -708,7 +894,7 @@ export default function Bay() {
                   ))}
                 </div>
                 <button className="bb-primary" onClick={drive}>
-                  Drive {cars[g.save.car].name}
+                  {g.driving ? 'Drive Coast GT' : 'Apply and return'}
                   <ArrowRight />
                 </button>
               </>
@@ -759,17 +945,31 @@ export default function Bay() {
               <>
                 <div className="bb-map-grid">
                   <div>
-                    <canvas className="bb-atlas" width="1100" height="760" ref={atlas} />
+                    <canvas className="bb-atlas" width="1150" height="560" ref={atlas} />
                     <div className="bb-legend">
                       <span>▲ You</span>
                       <span>● Found</span>
                       <span>■ Ramps</span>
                       <span>■ Boost</span>
+                      {!g.driving && <span style={{ color: '#ff94d4' }}>● Car</span>}
                     </div>
+                    {!g.race && (
+                      <>
+                        <b>Fast travel</b>
+                        <div className="bb-links bb-travel">
+                          {spots.map((p, i) => (
+                            <button key={p.name} onClick={() => travel(i)}>
+                              <MapPin />
+                              {p.name}
+                            </button>
+                          ))}
+                        </div>
+                      </>
+                    )}
                     <p>
                       {g.race
                         ? 'The yellow line points toward your next gate. End the trial to hunt for tokens.'
-                        : 'Select a number for a clue. Pin it to get a direction and distance while you drive.'}
+                        : 'Choose a number for a clue. Fast travel brings your car along.'}
                     </p>
                   </div>
                   <div>
@@ -777,7 +977,7 @@ export default function Bay() {
                       <span>{total} finds</span>
                       {found.length === finds.length && (
                         <span>
-                          <Sparkles /> All cars unlocked
+                          <Sparkles /> Collection complete
                         </span>
                       )}
                     </div>
@@ -803,6 +1003,7 @@ export default function Bay() {
                       <button
                         className="bb-primary"
                         onClick={() => {
+                          g.carPin = false;
                           g.target = selected;
                           drive();
                         }}
@@ -811,11 +1012,12 @@ export default function Bay() {
                         Track this find
                       </button>
                     )}
-                    {g.target !== null && !g.race && (
+                    {(g.target !== null || g.carPin) && !g.race && (
                       <button
                         className="bb-plain"
                         onClick={() => {
                           g.target = null;
+                          g.carPin = false;
                           refresh();
                         }}
                       >

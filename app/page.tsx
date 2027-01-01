@@ -211,7 +211,7 @@ export default async function Home() {
               <div>
                 <span className="mono"><Gamepad2 size={21} /> SCOMY Arcade</span>
                 <h3>Bouya <em>Bay.</em></h3>
-                <p>Take a drive through my world. Find 12 hidden interests and unlock four cars.</p>
+                <p>Drive, walk or skate around my world. Find 16 hidden interests and tune your Coast GT.</p>
                 <span className="button button-blue">Play now <Arrow diagonal /></span>
               </div>
             </a>

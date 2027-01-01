@@ -25,7 +25,7 @@ test('play from the home page, collect a token, pin a clue, and keep progress ac
   await expect(page.getByText('Overhead mode', { exact: false })).toBeVisible();
   await page.getByRole('button', { name: 'Free drive' }).click();
   await page.keyboard.down('w');
-  await expect(page.locator('.bb-score')).toContainText('1 / 12', { timeout: 10000 });
+  await expect(page.locator('.bb-score')).toContainText('1 / 16', { timeout: 10000 });
   await page.keyboard.up('w');
   await page.keyboard.press('m');
   await page.getByRole('button', { name: 'Find 2', exact: true }).click();
@@ -47,7 +47,7 @@ test('play from the home page, collect a token, pin a clue, and keep progress ac
   await page.getByRole('button', { name: 'Garage' }).click();
   await expect(page.getByRole('button', { name: 'Cherry paint' })).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: 'Drive Coast GT' }).click();
-  await expect(page.locator('.bb-score')).toContainText('1 / 12');
+  await expect(page.locator('.bb-score')).toContainText('1 / 16');
   expect(errors).toEqual([]);
 });
 test('touch driver can accelerate, pause, open the map and resume in portrait and landscape', async ({
@@ -72,7 +72,7 @@ test('touch driver can accelerate, pause, open the map and resume in portrait an
       type: 'touchStart',
       touchPoints: [{ x: box.x + 15, y: box.y + 20 }],
     });
-    await expect(page.locator('.bb-score')).toContainText('1 / 12', { timeout: 22000 });
+    await expect(page.locator('.bb-score')).toContainText('1 / 16', { timeout: 22000 });
     await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await page.getByRole('button', { name: 'Open city map' }).tap();
     await expect(page.getByRole('dialog', { name: 'Map & finds' })).toBeVisible();
@@ -82,7 +82,58 @@ test('touch driver can accelerate, pause, open the map and resume in portrait an
     await page.getByRole('button', { name: 'Pause game' }).tap();
     await page.getByRole('button', { name: 'Resume', exact: true }).tap();
     await expect(page.getByRole('button', { name: 'Steer left' })).toBeInViewport();
+    await page.getByRole('button', { name: 'Pause game' }).tap();
+    await page.getByRole('button', { name: 'Skate park' }).tap();
+    await page.getByRole('button', { name: 'Ollie', exact: true }).tap();
+    await expect(page.locator('.bb-points')).toContainText('40 pts', { timeout: 12000 });
+    await page.getByRole('button', { name: 'Walk', exact: true }).tap();
+    await expect(page.getByRole('button', { name: 'Sprint' })).toBeInViewport();
   } finally {
     await page.close();
   }
+});
+test('walk, enter the parked GT, spawn at the skate park, score a trick and travel west', async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (
+      this: HTMLCanvasElement,
+      type: string,
+      ...args: unknown[]
+    ) {
+      return type === 'webgl2' ? null : Reflect.apply(original, this, [type, ...args]);
+    } as typeof original;
+  });
+  await page.goto('/play');
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  await button('On foot').click();
+  await expect(page.locator('.bb-speed')).toContainText('On foot');
+  await page.keyboard.press('e');
+  await expect(page.locator('.bb-actions')).toContainText('Exit car');
+  await page.keyboard.press('e');
+  await page.keyboard.press('b');
+  await expect(page.locator('.bb-points')).toContainText('0 pts');
+  await page.keyboard.press('Escape');
+  await button('Skate park').click();
+  await expect(page.locator('.bb-score')).toContainText('Kickflip Park');
+  await page.keyboard.down('Shift');
+  await page.keyboard.press('Space');
+  await expect(page.locator('.bb-points')).toContainText('140 pts');
+  await page.keyboard.up('Shift');
+  await page.keyboard.press('j');
+  await expect(page.locator('.bb-points')).toContainText('60s');
+  await page.keyboard.press('m');
+  await button('Drift Yard').click();
+  await expect(page.locator('.bb-score')).toContainText('Drift Yard');
+  await page.keyboard.press('m');
+  await button('Salt Airfield').click();
+  await expect(page.locator('.bb-score')).toContainText('Salt Airfield');
+  await page.keyboard.press('m');
+  await button('Half-pipe').click();
+  await expect(page.locator('.bb-score')).toContainText('Kickflip Park');
+  await expect(page.locator('.bb-actions')).toContainText('Walk');
+  expect(errors).toEqual([]);
 });

@@ -1,3 +1,4 @@
+import { barriers, ribbon, yard, driftCircles, hills, mills, railSpots, pipe } from './coast';
 import {
   buildings,
   dist,
@@ -15,13 +16,12 @@ import type { Drive } from './drive';
 
 export function streetMap() {
   const map = document.createElement('canvas');
-  map.width = 1640;
-  map.height = 1200;
+  map.width = 2300;
+  map.height = 1120;
   const c = map.getContext('2d')!;
   c.fillStyle = '#113664';
   c.fillRect(0, 0, map.width, map.height);
-  c.scale(1.5, 1.5);
-  c.translate(365, 400);
+  c.translate(1545, 560);
   for (const r of land) {
     c.fillStyle = '#1c5278';
     c.fillRect(r.x - r.w / 2 - 5, r.z - r.d / 2 - 5, r.w + 10, r.d + 10);
@@ -50,6 +50,9 @@ export function streetMap() {
     c.fillStyle = '#6d89ab';
     c.fillRect(r.x - r.w / 2, r.z - r.d / 2, r.w, r.d);
   }
+  for (const r of hills) marker(c, r, r.r * 0.72, '#735f6a');
+  for (const p of mills) marker(c, p, 6, '#fff');
+  westDetail(c, false);
   for (const p of ramps) {
     c.fillStyle = '#ff8ca2';
     c.fillRect(p.x - 5, p.z - 7, 10, 14);
@@ -59,6 +62,42 @@ export function streetMap() {
     c.fillRect(p.x - 4, p.z - 4, 8, 8);
   }
   return map;
+}
+function westDetail(c: CanvasRenderingContext2D, flat: boolean) {
+  c.save();
+  c.beginPath();
+  for (const p of ribbon) c.lineTo(p.x, p.z);
+  c.closePath();
+  c.strokeStyle = '#91aabe';
+  c.lineWidth = 20;
+  c.stroke();
+  if (flat) {
+    c.strokeStyle = '#34445f';
+    c.lineWidth = 19;
+    c.stroke();
+    c.strokeStyle = '#ffdb8a';
+    c.lineWidth = 0.3;
+    c.setLineDash([6, 6]);
+    c.stroke();
+  }
+  c.fillStyle = flat ? '#475064' : '#527295';
+  c.fillRect(yard.x - yard.w / 2, yard.z - yard.d / 2, yard.w, yard.d);
+  c.fillStyle = '#f8ebe2';
+  for (const b of barriers) c.fillRect(b.x - b.w / 2, b.z - b.d / 2, Math.max(1.4, b.w), Math.max(1.4, b.d));
+  for (const p of driftCircles) {
+    for (const r of [18, 32]) {
+      c.beginPath();
+      c.arc(p.x, p.z, r, 0, 2 * Math.PI);
+      c.strokeStyle = r === 18 ? '#ffbd4d' : '#ffffff';
+      c.lineWidth = flat ? 0.48 : 3;
+      c.stroke();
+    }
+  }
+  c.fillStyle = '#d7896d';
+  c.fillRect(pipe.x - pipe.w / 2, pipe.z - pipe.d / 2, pipe.w, pipe.d);
+  c.fillStyle = '#ffae60';
+  for (const p of railSpots) c.fillRect(p.x - 0.45, p.z - p.length / 2, 0.9, p.length);
+  c.restore();
 }
 function marker(c: CanvasRenderingContext2D, p: Point, rad: number, color: string) {
   c.beginPath();
@@ -80,26 +119,34 @@ export function drawMap(
     flat = mode === 'flat',
     w = canvas.width,
     h = canvas.height;
-  const scale = full ? Math.min(w / 1100, h / 760) : flat ? Math.min(w / 65, h / 87) : w / 226;
+  const scale = full
+    ? Math.min(w / 2300, h / 1120)
+    : flat
+      ? Math.min(w / (g.driving ? 65 : 32), h / (g.driving ? 87 : 43))
+      : w / 226;
   c.save();
   c.fillStyle = g.save.night ? '#0a2247' : '#113664';
   c.fillRect(0, 0, w, h);
   c.translate(w / 2, h * (flat ? 0.59 : 0.5));
   c.scale(scale, scale);
   if (!full) c.rotate(-g.heading);
-  const origin = full ? { x: 180, z: 0 } : g;
+  const origin = full ? { x: -395, z: 0 } : g;
   c.translate(-origin.x, -origin.z);
-  c.drawImage(base, -365, -400, 1640 / 1.5, 800);
+  c.drawImage(base, -1545, -560, 2300, 1120);
   if (full) {
     c.textAlign = 'center';
-    c.font = 'bold 22px sans-serif';
-    c.lineWidth = 5;
+    c.font = 'bold 44px sans-serif';
+    c.lineWidth = 8;
     c.strokeStyle = '#132b4c';
     c.fillStyle = '#edfaff';
     for (const [x, z, s] of [
+      [-911, -295, 'WIND COAST'],
+      [-949, 17, 'DRIFT YARD'],
+      [-1267, 107, 'AIRFIELD'],
+      [-1102, 310, 'SUNSET RIDGE'],
       [-181, -242, 'CEDARS'],
       [188, -260, 'PORT'],
-      [-249, 33, 'DUNES'],
+      [-280, 45, 'DUNES'],
       [-93, -34, 'MEDINA'],
       [122, 56, 'CITY'],
       [210, 173, 'PARK'],
@@ -112,6 +159,16 @@ export function drawMap(
     }
   }
   if (flat) overhead(c, g, (Math.hypot(w, h) * 0.64) / scale + 28);
+  if (!g.driving) {
+    if (flat) {
+      c.save();
+      c.translate(g.parked.x, g.parked.z);
+      c.rotate(g.parked.heading);
+      c.scale(0.67, 0.71);
+      carTop(c, paints[g.save.paint]);
+      c.restore();
+    } else marker(c, g.parked, full ? 22 : 6, '#ff94d4');
+  }
   const goal = g.destination;
   if (!g.race)
     finds.forEach((p, i) => {
@@ -137,7 +194,7 @@ export function drawMap(
     c.strokeStyle = '#fff59b';
     c.stroke();
     c.setLineDash([]);
-    marker(c, { x, z }, full ? 14 : g.race ? 8 : 5, '#ffcf4e');
+    marker(c, { x, z }, full ? 19 : g.race ? 8 : flat ? 2.6 : 5, '#ffcf4e');
   }
   if (flat && !g.race) {
     finds.forEach((p, i) => {
@@ -155,7 +212,23 @@ export function drawMap(
   }
   c.translate(g.x, g.z);
   c.rotate(g.heading);
-  if (flat) {
+  if (flat && !g.driving) {
+    c.scale(1 + g.y * 0.18, 1 + g.y * 0.18);
+    if (g.onBoard) {
+      c.fillStyle = '#ffb957';
+      c.fillRect(-0.4, -1.6, 0.8, 3.2);
+    }
+    const stride = g.onBoard ? 0.64 : Math.sin(g.kick) * 0.56;
+    for (const a of [-1, 1]) {
+      c.fillStyle = 'white';
+      c.fillRect(a * 0.27 - 0.19, a * stride - 0.27, 0.38, 0.54);
+    }
+    c.fillStyle = '#337ee0';
+    c.fillRect(-0.84, -0.35, 1.68, 0.7);
+    marker(c, { x: 0, z: 0 }, 0.51, '#95faff');
+    c.fillStyle = '#e4efff';
+    c.fillRect(-0.32, -0.82, 0.64, 0.31);
+  } else if (flat) {
     c.scale(1 + g.y * 0.08, 1 + g.y * 0.08);
     if (g.save.night) {
       const beam = c.createLinearGradient(0, -3, 0, -21);
@@ -175,7 +248,7 @@ export function drawMap(
       c.fillRect(-1, 3.21, 2, 3);
     }
   } else {
-    const r = full ? 19 : 9;
+    const r = full ? 32 : 9;
     c.beginPath();
     c.moveTo(0, -r);
     c.lineTo(r * 0.76, r * 0.76);
@@ -208,6 +281,16 @@ function overhead(c: CanvasRenderingContext2D, g: Drive, range: number) {
     c.lineTo(r.w > r.d ? x + r.w : r.x, r.w < r.d ? z + r.d : r.z);
     c.stroke();
     c.setLineDash([]);
+  }
+  westDetail(c, true);
+  for (const p of g.tracks) {
+    if (g.clock - p.clock > 16 || !close(p)) continue;
+    c.save();
+    c.translate(p.x, p.z);
+    c.rotate(p.heading);
+    c.fillStyle = '#162033';
+    for (const s of [-1, 1]) c.fillRect(s - 0.21, 0.41, 0.42, 2.15);
+    c.restore();
   }
   for (const p of buildings) {
     if (!close(p)) continue;

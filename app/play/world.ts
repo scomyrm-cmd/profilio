@@ -1,3 +1,17 @@
+import {
+  west,
+  barriers,
+  crossings,
+  westRoads,
+  driftStart,
+  coastStart,
+  routePoints,
+  onCurve,
+  yard,
+  mills,
+  hills,
+  park,
+} from './coast';
 // Metres. North is -Z. The renderer, road map and physics share this layout.
 export type Point = { x: number; z: number };
 export type Rect = Point & { w: number; d: number };
@@ -11,7 +25,7 @@ export type Tree = Point & { h: number; pine: boolean };
 export const spawn = { x: 3, z: 265, heading: 0 };
 export const island = { x: 600, z: 0, w: 220, d: 240 };
 export const bridge = { x: 420, z: 0, w: 140, d: 20 };
-export const land: Rect[] = [{ x: 0, z: 0, w: 700, d: 700 }, bridge, island];
+export const land: Rect[] = [{ x: 0, z: 0, w: 700, d: 700 }, bridge, island, west, ...crossings];
 export const grid = [-300, -200, -100, 0, 100, 200, 300];
 export const roads: Rect[] = grid.flatMap((v) => [
   { x: v, z: 0, w: 16, d: 616 },
@@ -22,7 +36,19 @@ for (const s of [-1, 1]) {
   roads.push({ x: 600, z: s * 85, w: 176, d: 16 }, { x: 600 + s * 80, z: 0, w: 16, d: 170 });
 }
 
+roads.push(...westRoads);
+export function paved(p: Point) {
+  return roads.some((r) => bounds(p, r)) || bounds(p, yard) || onCurve(p);
+}
 export function district({ x, z }: Point) {
+  if (x < -350) {
+    if (x > -500) return 'West Crossing';
+    if (bounds({ x, z }, yard)) return 'Drift Yard';
+    if (z < -239) return 'Wind Coast';
+    if (x < -1200) return 'Salt Airfield';
+    if (z > 230) return 'Sunset Ridge';
+    return 'Amber Canyon';
+  }
   if (x > 350) return x < 490 ? 'Bay Bridge' : 'Moon Island';
   if (z < -200) return x > 100 ? 'North Port' : x < -100 ? 'Cedar Forest' : 'Atlas Heights';
   if (z > 200) return x < -100 ? 'Film Quarter' : x < 100 ? 'Palm Drive' : 'Sunset Beach';
@@ -142,19 +168,55 @@ export const finds = [
     clue: 'Cross the bridge. Look north of Moon Island’s observatory.',
     note: 'There’s always something else to discover. Thanks for taking a drive through my world.',
   },
-];
-export const cars = [
   {
-    name: 'Coast GT',
+    x: -742,
+    z: -289,
+    name: 'High frequency',
+    icon: 'Hz',
+    interest: 'Engineering',
+    clue: 'Follow the row of turbines on the Wind Coast.',
+    note: 'A wind turbine turns the motion of its blades into electricity.',
+  },
+  {
+    x: -1270,
+    z: 298,
+    name: 'Departure',
+    icon: 'GO',
+    interest: 'Travel',
+    clue: 'Check the south end of the runway at Salt Airfield.',
+    note: 'From the runway, follow the coastal road north to the wind farm.',
+  },
+  {
+    x: -1013,
+    z: -22,
+    name: 'Full lock',
+    icon: 'GT',
+    interest: 'Cars',
+    clue: 'Look inside the western circle in the Drift Yard.',
+    note: 'The fun part of drifting is catching the slide.',
+  },
+  {
+    x: -1097,
+    z: 401,
+    name: 'Golden hour',
+    icon: '35',
+    interest: 'Visual effects',
+    clue: 'Take the winding coast road to the southernmost bend.',
+    note: 'Switch the sky to night for a different take on this view.',
+  },
+];
+export const setups = [
+  {
+    name: 'Street',
     need: 0,
     acceleration: 17,
     max: 39,
     grip: 7,
     turn: 2.05,
-    desc: 'A balanced street coupe.',
+    desc: 'Balanced grip and steering.',
   },
   {
-    name: 'Dune 4x4',
+    name: 'Rally',
     need: 3,
     acceleration: 19,
     max: 37,
@@ -163,22 +225,22 @@ export const cars = [
     desc: 'Extra grip. Full speed off road.',
   },
   {
-    name: 'Slide RS',
+    name: 'Drift',
     need: 7,
     acceleration: 20,
     max: 43,
     grip: 5.2,
     turn: 2.42,
-    desc: 'A nimble drift special.',
+    desc: 'Loose rear axle for longer slides.',
   },
   {
-    name: 'Orbit X',
+    name: 'Track',
     need: 12,
     acceleration: 23,
     max: 49,
     grip: 8.2,
     turn: 2.15,
-    desc: 'The fastest car in the bay.',
+    desc: 'Quick acceleration and high grip.',
   },
 ];
 export const paints = ['#219dff', '#fc3658', '#fbfcff', '#ffb52e', '#ab76ff', '#2df5b2'];
@@ -233,8 +295,22 @@ export const courses = [
       [-300, 300],
     ],
   },
+  {
+    name: 'Wind Coast Rally',
+    target: 125,
+    start: coastStart,
+    points: [...routePoints, routePoints[0]].map((p) => [p.x, p.z]),
+  },
 ].map((c) => ({ ...c, points: c.points.map(([x, z]) => ({ x, z })) }));
 
+export const spots = [
+  { name: 'Kickflip Park', position: park, mode: 'skate' },
+  { name: 'Drift Yard', position: driftStart, mode: 'car' },
+  { name: 'Wind Coast', position: coastStart, mode: 'car' },
+  { name: 'Palm Drive', position: spawn, mode: 'car' },
+  { name: 'Salt Airfield', position: { x: -1270, z: 283, heading: 0 }, mode: 'car' },
+  { name: 'Half-pipe', position: { x: 234, z: 136, heading: 0 }, mode: 'skate' },
+] as const;
 export const ramps = [
   { x: 150, z: 180, dir: -1 },
   { x: 150, z: 120, dir: 1 },
@@ -242,6 +318,9 @@ export const ramps = [
   { x: -250, z: 69, dir: -1 },
   { x: -250, z: -32, dir: 1 },
   { x: 330, z: -130, dir: 1 },
+  { x: -1270, z: -42, dir: -1 },
+  { x: -1270, z: 217, dir: 1 },
+  { x: -585, z: 75, dir: 1 },
   { x: 553, z: 45, dir: -1 },
   { x: 50, z: -253, dir: 1 },
 ];
@@ -283,7 +362,7 @@ const signs = new Map([
 ]);
 export const landmarks = {
   westStand: { x: 122, z: 130.6, w: 15, d: 11.6 },
-  eastStand: { x: 222, z: 130.6, w: 15, d: 11.6 },
+  eastStand: { x: 213, z: 130.6, w: 15, d: 11.6 },
   wheel: { x: 250, z: 322, w: 23, d: 4 },
   tower: { x: 250, z: -40, w: 7, d: 7 },
   beacon: { x: 319, z: -323, w: 8, d: 8 },
@@ -353,7 +432,36 @@ for (let i = 0; i < 520; i++) {
     continue;
   trees.push({ ...p, h: 5 + dice() * 7, pine });
 }
+for (const [x, z, sign] of [
+  [-1212, 40, 'HANGAR'],
+  [-1212, 127, 'FLIGHT'],
+  [-1318, 160, 'AERO'],
+  [-831, 165, 'GARAGE'],
+  [-907, 163, 'SCOMY'],
+  [-1025, 170, 'APEX'],
+  [-1130, -61, 'ROUTE 7'],
+  [-606, 131, 'OASIS'],
+] as const) {
+  buildings.push({ x, z, sign, w: 45, d: 29, h: 12, style: Math.floor(dice() * 4), kind: 'depot' });
+}
+for (let i = 0; i < 320; i++) {
+  const p = { x: -1466 + dice() * 912, z: -485 + dice() * 972 };
+  if (
+    onCurve(p, 22) ||
+    roads.some((r) => bounds(p, r, 6)) ||
+    bounds(p, yard, 15) ||
+    buildings.some((b) => bounds(p, b, 5)) ||
+    hills.some((h) => dist(p, h) < h.r + 2) ||
+    finds.some((f) => dist(p, f) < 8) ||
+    ramps.some((r) => dist(r, p) < 16)
+  )
+    continue;
+  trees.push({ ...p, h: 6 + dice() * 10, pine: p.z < -200 });
+}
 export const obstacles: Rect[] = [
+  ...barriers,
+  ...mills.map((p) => ({ ...p, w: 4, d: 4 })),
+  ...hills.map((p) => ({ ...p, w: p.r * 1.44, d: p.r * 1.44 })),
   ...buildings,
   ...Object.values(landmarks),
   ...trees.map((t) => ({ ...t, w: 0.65, d: 0.65 })),

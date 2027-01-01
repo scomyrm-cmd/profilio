@@ -912,3 +912,158 @@ body:has(.bay)::after {
     padding-inline: 7px;
   }
 }
+.bb-title .bb-links button:nth-child(-n + 2) {
+  background: #103e68e6;
+  border-color: #68d2fa88;
+}
+.bb-actions {
+  position: absolute;
+  bottom: calc(var(--safe) + 55px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 7px;
+}
+.bb-actions button {
+  min-height: 41px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  background: #041632dd;
+  border: 1px solid #bcdaff7d;
+  border-radius: 22px;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+.bb-actions kbd {
+  color: var(--ice);
+  font: 700 12px var(--mono);
+}
+.bb-points {
+  border-radius: 8px;
+  background: #071936da;
+  color: var(--ice);
+  padding: 6px 9px;
+  font: 700 13px var(--mono);
+  text-transform: initial;
+}
+.bb-points span {
+  color: #ffdc7f;
+}
+.bb-map-grid .bb-travel {
+  margin: 10px 0 15px;
+}
+.bb-map-grid .bb-travel button:not(.bb-grid button) {
+  margin: 0;
+  padding: 11px 7px;
+}
+.bb-grid {
+  grid-template-columns: repeat(8, 1fr);
+}
+@media (max-width: 900px) and (min-width: 701px) {
+  .bb-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+@media (max-height: 790px) and (min-height: 601px) and (min-aspect-ratio: 7/8) {
+  .bb-title {
+    transform: translateY(-44%);
+    gap: 1.8dvh;
+  }
+  .bb-title h1 {
+    font-size: min(10vw, 13dvh);
+  }
+  .bb-title .bb-primary {
+    min-height: 50px;
+  }
+  .bb-title .bb-links button {
+    min-height: 39px;
+    padding: 8px 10px;
+  }
+}
+@media (max-width: 900px) {
+  .bb-actions {
+    bottom: var(--safe);
+  }
+}
+@media (max-width: 700px) {
+  .bb-actions button {
+    font-size: 12px;
+    padding: 0 11px;
+    min-height: 37px;
+  }
+  .bb-grid button {
+    min-height: 31px;
+  }
+  .bb-legend {
+    flex-wrap: wrap;
+  }
+  .bb-points {
+    font-size: 11px;
+    max-width: 107px;
+  }
+}
+.touch .bb-actions {
+  bottom: calc(max(14px, env(safe-area-inset-bottom)) + clamp(62px, 11vh, 84px) + 70px);
+}
+@media (max-width: 520px) {
+  .bb-actions {
+    flex-direction: column;
+  }
+  .bb-title .bb-links button {
+    gap: 6px;
+  }
+}
+@media (max-height: 730px) and (max-aspect-ratio: 7/8) {
+  .bb-title {
+    top: 13%;
+    height: 84%;
+    gap: 1.15dvh;
+  }
+  .bb-title .bb-links button {
+    min-height: 35px;
+    padding: 5px 9px;
+  }
+  .bb-title .bb-primary {
+    min-height: 42px;
+    padding: 8px 18px;
+  }
+  .bb-title p {
+    font-size: 13px;
+  }
+}
+@media (max-height: 600px) and (min-aspect-ratio: 7/8) {
+  .bb-title p {
+    display: none;
+  }
+  .bb-title .bb-primary {
+    min-height: 38px;
+  }
+  .bb-title .bb-links button {
+    min-height: 34px;
+    padding: 5px;
+  }
+  .touch .bb-actions {
+    bottom: auto;
+    top: 75px;
+    right: var(--safe);
+    left: auto;
+    transform: none;
+    flex-direction: column;
+  }
+  .touch .bb-actions button {
+    padding: 0 12px;
+    min-height: 36px;
+    font-size: 12px;
+  }
+  .touch .bb-messages {
+    width: 54%;
+  }
+  .bb-keys {
+    display: none;
+  }
+}

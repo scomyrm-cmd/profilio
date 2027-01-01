@@ -5,7 +5,7 @@ import './play.css';
 export const metadata: Metadata = {
   title: 'Bouya Bay — SCOMY Arcade',
   description:
-    'Drive a coastal city, chase time-trial records and find the twelve hidden pieces of SCOMY’s portfolio.',
+    'Drive, walk and skate across a coastal city, chase time-trial records and find the sixteen hidden pieces of SCOMY’s portfolio.',
   alternates: { canonical: '/play' },
   openGraph: { url: '/play', title: 'Bouya Bay', description: 'A playable open-world portfolio.' },
 };
