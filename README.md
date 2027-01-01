@@ -118,3 +118,13 @@ API references:
 - https://docs.github.com/en/rest/repos/repos#list-repositories-for-a-user
 - https://docs.github.com/en/rest/using-the-rest-api/using-pagination-in-the-rest-api
 - https://developer.spotify.com/documentation/web-api/reference/get-users-top-artists-and-tracks
+
+## Bouya Bay
+
+Use **Play** in the site header or visit `/play`. The game runs entirely in the browser. Three.js loads only on the game route. The car, map, signs, scenery and sound effects are built in code. The portfolio card uses a screenshot from the game.
+
+- Drive with WASD or arrows. Hold Shift with the throttle to boost, and Space while steering to drift. On a touch screen use the pedal controls.
+- M opens the map, G the garage, R recovers the car or restarts the active trial, and Escape pauses. The map pin gives a bearing and straight-line distance.
+- C changes camera height, V switches between 3D and overhead driving when WebGL 2 is available, N cycles lighting and H sounds the horn.
+- Finds, vehicles, paint, sound and lighting preferences, stunt records and best times stay in local storage under `bouya-bay:v1`. The position and active race reset on a new visit.
+- Layout and physics are shared between the two views. Run `npm test` to verify driving, reachability and all three time trials. The browser suite covers keyboard, touch, persistence and the no-WebGL fallback.

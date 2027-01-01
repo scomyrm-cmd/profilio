@@ -6,7 +6,7 @@ import { displayNameParts, profileDescription } from '@/lib/profile-core';
 import { getProjects } from '@/lib/github';
 import { getSpotifyTracks } from '@/lib/spotify';
 import { Navigation, SiteEffects, CopyDiscord } from '@/components/site-chrome';
-import { Github, ArrowDownRight, Film, GraduationCap } from 'lucide-react';
+import { Gamepad2, Github, ArrowDownRight, Film, GraduationCap } from 'lucide-react';
 import { HeroScene, Skateboard } from '@/components/hero-scene';
 import { ProjectExplorer } from '@/components/project-explorer';
 import { Arrow, OrbitMark } from '@/components/icons';
@@ -207,6 +207,14 @@ export default async function Home() {
                 </h2>
               </div>
             </div>
+            <a href="/play" className="bay-preview reveal">
+              <div>
+                <span className="mono"><Gamepad2 size={21} /> SCOMY Arcade</span>
+                <h3>Bouya <em>Bay.</em></h3>
+                <p>Take a drive through my world. Find 12 hidden interests and unlock four cars.</p>
+                <span className="button button-blue">Play now <Arrow diagonal /></span>
+              </div>
+            </a>
             <div className="culture-grid">
               {profile.shows.length > 0 && (
                 <div className="shows-block reveal">

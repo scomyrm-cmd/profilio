@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState, useRef } from 'react';
 import { Arrow, OrbitMark } from './icons';
+import { Gamepad2 } from 'lucide-react';
 import { MusicDock } from './music-player';
 
 export function SiteEffects() {
@@ -102,6 +103,9 @@ export function Navigation({ name }: { name: string }) {
         ))}
       </nav>
       <div className="header-controls">
+        <a className="arcade-link" aria-label="Play Bouya Bay" title="Play Bouya Bay" href="/play">
+          <Gamepad2 size={19} /><span>Play</span>
+        </a>
         <MusicDock />
         <button
           className="motion-toggle"
