@@ -1773,20 +1773,20 @@ body:has(.entry-dialog[open]:not(:modal)) > :not(.entry-dialog) {
 
 /* Photo scenes and page accents */
 :root {
-  --paper: #11100f;
-  --ink: #f8f5ef;
-  --blue: #ff784e;
-  --muted: #bbb7b2;
+  --paper: #060b13;
+  --ink: #f3f6ff;
+  --blue: #abdaff;
+  --muted: #abb8cc;
   --line: #ffffff21;
-  --surface: #1a1918;
+  --surface: #0d1521;
   --ease: cubic-bezier(0.2, 0.78, 0.25, 1);
   --gutter: max(6vw, (100vw - 1360px)/2);
 }
 html[data-scene='medina'] {
-  --blue: #ffbe77;
+  --blue: #8fcbff;
 }
 html[data-scene='vinyl'] {
-  --blue: #ff9578;
+  --blue: #b3caff;
 }
 body:after {
   opacity: 0.045;
@@ -1841,7 +1841,7 @@ main:focus {
   border-bottom: 1px solid transparent;
 }
 .site-header.solid {
-  background: #11100fdf;
+  background: #060b13df;
   backdrop-filter: blur(20px);
   height: 72px;
   border-color: var(--line);
@@ -1889,7 +1889,7 @@ main:focus {
 }
 .navigation a {
   font-size: 14px;
-  color: #e5dfd7;
+  color: #d3deef;
   font-weight: 500;
   position: relative;
   gap: 4px;
@@ -1925,8 +1925,8 @@ main:focus {
 .scenes button,
 .music-dock,
 .menu-toggle {
-  border: 1px solid #f7f1e646;
-  background: #26231e54;
+  border: 1px solid #c4deff46;
+  background: #0c162554;
   border-radius: 100px;
   transition:
     background 0.3s,
@@ -1985,7 +1985,7 @@ main:focus {
 .scenes button:hover,
 .music-dock:hover,
 .menu-toggle:hover {
-  background: #38332e;
+  background: #25374b;
   border-color: var(--blue);
 }
 .hero {
@@ -1994,7 +1994,7 @@ main:focus {
   flex-direction: column;
   position: relative;
   isolation: isolate;
-  background: #11100f;
+  background: #060b13;
   overflow: hidden;
 }
 .hero-scene,
@@ -2005,7 +2005,7 @@ main:focus {
 }
 .hero-scene {
   z-index: -1;
-  background: radial-gradient(ellipse at 74% 50%, #34302a88, transparent 55%);
+  background: radial-gradient(ellipse at 74% 50%, #17457599, transparent 55%);
 }
 .panorama {
   transition: transform 1.1s ease-out;
@@ -2024,9 +2024,9 @@ main:focus {
 .print {
   position: absolute;
   inset: 11% 21%;
-  border: 1.15cqw solid #e9e3d6;
+  border: 1.15cqw solid #e6ecf5;
   box-shadow: 0 2cqw 5cqw #0008;
-  background: #252322;
+  background: #141f30;
   transform: rotate(-5deg);
   z-index: 3;
   transition: transform .8s var(--ease), z-index .6s;
@@ -2080,8 +2080,8 @@ main:focus {
   font: bold 5cqw/1 var(--mono);
   letter-spacing: -.1em;
   padding: 1cqw 1.7cqw 1cqw 1.2cqw;
-  background: #efede3;
-  color: #191715;
+  background: #e0efff;
+  color: #060b13;
   rotate: 8deg;
   box-shadow: 0 .5cqw 1cqw #0004;
 }
@@ -2106,7 +2106,7 @@ main:focus {
   gap: 13px;
   font-weight: 500;
   font-size: 16px;
-  color: #e5dfd7;
+  color: #d8e8fb;
   letter-spacing: -0.018em;
 }
 .profile-sticker img {
@@ -2141,7 +2141,7 @@ main:focus {
 .hero-description {
   font-size: clamp(16px, 1.28vw, 21px);
   line-height: 1.6;
-  color: #d0ccc7;
+  color: #c7d2e4;
   max-width: min(39vw, 25em);
   letter-spacing: -0.013em;
   text-wrap: pretty;
@@ -2152,7 +2152,7 @@ main:focus {
   flex-wrap: wrap;
 }
 .button {
-  background: #211e187a;
+  background: #0a14257a;
   border: 1px solid #e2edff47;
   min-height: 54px;
   padding: 0 23px;
@@ -2164,7 +2164,7 @@ main:focus {
 .button-blue,
 .music-play {
   background: var(--blue);
-  color: #17110f;
+  color: #060f1f;
 }
 .button:hover {
   transform: translateY(-3px);
@@ -2196,7 +2196,7 @@ main:focus {
   font-size: 11px;
   letter-spacing: 0.13em;
   gap: 14px;
-  color: #ded9d2;
+  color: #d0ddee;
 }
 .scroll-cue svg {
   color: var(--blue);
@@ -2286,7 +2286,7 @@ html[data-motion='paused'] .panorama {
     position: absolute;
     top: 100%;
     width: 100%;
-    background: #11100ffa;
+    background: #060b13fa;
     display: grid;
     gap: 0;
     padding: 8px 6% 24px;
@@ -2449,11 +2449,11 @@ html[data-motion='paused'] .panorama {
 .entry-dialog {
   width: min(492px, 94%);
   border-radius: 23px;
-  background: #181716;
+  background: #0b1320;
   border-color: #d6eaff3b;
   color: var(--ink);
-  --entry-accent: #ff845e;
-  --entry-soft: #453124;
+  --entry-accent: #adddff;
+  --entry-soft: #1a3045;
 }
 .entry-dialog::backdrop {
   background: #03061070;
@@ -2461,8 +2461,8 @@ html[data-motion='paused'] .panorama {
 }
 .entry-intro {
   background:
-    linear-gradient(90deg, #11100f 24%, #11100fe0 43%, transparent 75%),
-    url('/skate.webp') right 59% / 63% auto no-repeat #11100f;
+    linear-gradient(90deg, #060b13 24%, #060b13e0 43%, transparent 75%),
+    url('/skate.webp') right 59% / 63% auto no-repeat #060b13;
   padding: 26px 28px 32px;
 }
 .entry-brand {
@@ -2485,8 +2485,8 @@ html[data-motion='paused'] .panorama {
 }
 .entry-card-top {
   font-size: 10px;
-  background: #242321;
-  color: #dad6d1;
+  background: #101c2b;
+  color: #c2d3ea;
 }
 .entry-challenge > p,
 .entry-punchline > p {
@@ -2506,8 +2506,8 @@ html[data-motion='paused'] .panorama {
 }
 .entry-choices > button,
 .entry-captcha {
-  background: #292825;
-  border-color: #47433f;
+  background: #121f2f;
+  border-color: #304055;
   color: var(--ink);
 }
 .entry-choices > button > span:nth-child(2) {
@@ -2528,7 +2528,7 @@ html[data-motion='paused'] .panorama {
 }
 .entry-robot-button {
   border-radius: 100px;
-  border-color: #645e59;
+  border-color: #425773;
 }
 .entry-robot-button:hover {
   background: #1d2c42;
@@ -2668,7 +2668,7 @@ html[data-motion='paused'] .panorama {
 }
 .cover-portfolio:before {
   background:
-    linear-gradient(90deg, #120f0cc9, #130b0466),
+    linear-gradient(90deg, #060b18c9, #040d2066),
     url('/medina.webp') center / cover;
 }
 .cover-topline,
@@ -2917,7 +2917,7 @@ html[data-motion='paused'] .panorama {
   align-items: center;
   justify-content: space-around;
   background: var(--blue);
-  color: #11100f;
+  color: #060b13;
   font: 800 15px var(--body);
   letter-spacing: -0.07em;
   margin-bottom: 10px;
@@ -3059,7 +3059,7 @@ html[data-motion='paused'] .panorama {
   place-content: center;
   text-align: center;
   background: var(--blue);
-  color: #11100f;
+  color: #060b13;
   border-radius: 50%;
   width: 23cqw;
   height: 23cqw;
@@ -3381,7 +3381,7 @@ html[data-motion='paused'] :is(.film-ticket, .show-list li) {
   animation: none !important;
 }
 .hero-description {
-  text-shadow: 0 1px 7px #11100f;
+  text-shadow: 0 1px 7px #060b13;
 }
 @media (max-width: 760px) {
   .hero-description {

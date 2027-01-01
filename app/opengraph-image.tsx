@@ -21,7 +21,7 @@ export default async function Image() {
     .jpeg()
     .toBuffer();
   return new ImageResponse(
-    <div style={{ display: 'flex', width: '100%', height: '100%', background: '#11100f', color: '#f3f6ff' }}>
+    <div style={{ display: 'flex', width: '100%', height: '100%', background: '#060b13', color: '#f3f6ff' }}>
       <img
         alt=""
         src={'data:image/jpeg;base64,' + background.toString('base64')}
@@ -37,7 +37,7 @@ export default async function Image() {
           padding: 68,
           width: 780,
           height: '100%',
-          backgroundImage: 'linear-gradient(90deg, #11100f 79%, #11100f00)',
+          backgroundImage: 'linear-gradient(90deg, #060b13 79%, #060b1300)',
         }}
       >
         <span style={{ fontSize: 32, fontWeight: 700, letterSpacing: -1 }}>bouya.xyz</span>
@@ -52,9 +52,9 @@ export default async function Image() {
           }}
         >
           <span>{name.first}</span>
-          {name.last && <span style={{ color: '#ff744c' }}>{name.last}.</span>}
+          {name.last && <span style={{ color: '#abdaff' }}>{name.last}.</span>}
         </div>
-        <span style={{ fontSize: 23, letterSpacing: 4, color: '#ff744c' }}>PERSONAL PORTFOLIO</span>
+        <span style={{ fontSize: 23, letterSpacing: 4, color: '#abdaff' }}>PERSONAL PORTFOLIO</span>
       </div>
     </div>,
     size,

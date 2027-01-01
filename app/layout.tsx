@@ -34,7 +34,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#11100f',
+  themeColor: '#060b13',
   colorScheme: 'dark',
 };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
